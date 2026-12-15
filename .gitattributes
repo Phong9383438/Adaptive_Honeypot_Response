@@ -1,0 +1,18 @@
+# Use LF line endings across Windows and Linux sandbox VMs
+* text=auto
+*.py text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary files
+*.parquet binary
+*.joblib binary
+*.pkl binary
+*.png binary
+*.pdf binary

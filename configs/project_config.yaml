@@ -1,0 +1,50 @@
+# Central config for T15: Adaptive Honeypot Response with ML (1-week MVP)
+project:
+  code: "T15"
+  name: "Adaptive Honeypot Response with Machine Learning"
+  course: "NT522 - HK1 2026-2027"
+  group: "G06"
+  random_seed: 42
+
+safety:
+  sandbox_only: true
+  allowed_network_mode: "host-only"
+  hash_source_ip: true
+  exclude_ip_from_features: true
+
+# Target 6-class taxonomy and tie-breaking priority (SP2)
+taxonomy:
+  classes:
+    0: "recon_scan"          # Port/banner check or <= 2 quick recon commands
+    1: "brute_force"         # Repeated failed logins / credential stuffing
+    2: "malware_delivery"    # Payload download/drop (wget/curl, chmod +x, file_download)
+    3: "automated_bot"       # Scripted post-login commands, no external file download
+    4: "human_interactive"   # Manual shell exploration, variable typing speed / typos
+    5: "llm_agent"           # LLM-driven attacker session (Honey for the Agent)
+
+  # Tie-breaking priority from highest to lowest:
+  # llm_agent (5) > malware_delivery (2) > human_interactive (4) > automated_bot (3) > brute_force (1) > recon_scan (0)
+  precedence_order: [5, 2, 4, 3, 1, 0]
+
+  heuristics_reference:
+    min_failed_logins_brute_force: 3
+    max_commands_recon_scan: 2
+    bot_max_iat_std_seconds: 0.5
+
+# Streamlined 4 sandbox response actions for MVP (SP3)
+policy:
+  actions:
+    - "static_default"       # Keep default Cowrie response (capture bot payloads)
+    - "tarpit_delay"         # Add controlled artificial delay (slow down brute-force/bots)
+    - "mock_rich_output"     # Return realistic fake output (keep human/LLM engaged)
+    - "early_terminate"      # Drop noisy low-value recon sessions early
+
+# Required evaluation metrics (SP2, SP3, SP4)
+evaluation:
+  classification_primary_metric: "macro_f1"
+  latency_percentiles: [50, 95, 99]
+  analyst_utility_metrics:
+    - "session_length_and_commands"
+    - "iocs_extracted_count"
+    - "mitre_attck_coverage"
+    - "manual_review_workload"

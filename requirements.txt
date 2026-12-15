@@ -1,0 +1,16 @@
+# Core (pinned to the versions tested on Python 3.14 / Windows).
+# If a teammate or the Linux sandbox VM uses another Python, install the same
+# versions where possible so joblib model files load without errors.
+pandas==3.1.2
+pyarrow==26.0.1
+numpy==2.5.5
+pyyaml==6.0.4
+scikit-learn==1.9.1
+xgboost==3.4.1
+joblib==1.6.0
+scipy==1.18.1
+pytest==9.2.0
+
+# Install later when needed (not installed in .venv yet):
+# matplotlib   -> figures for the report (SP2/SP4)
+# paramiko     -> SSH traffic generator and latency probe (sandbox, C)

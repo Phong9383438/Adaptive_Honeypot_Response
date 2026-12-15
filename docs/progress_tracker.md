@@ -1,0 +1,68 @@
+# Bảng Kiểm Soát Tiến Độ Theo Module & Tuần (Đề tài T15 – Group G06)
+
+Tài liệu này dùng để theo dõi tiến độ từng **Module (M1 → M5)** và phân công giữa 3 thành viên:
+- **A:** Nguyễn Thanh Phong
+- **B:** Cao Tài
+- **C:** Trương Quốc Khánh
+
+---
+
+## 1. Tiến độ theo Module kỹ thuật (SP1 → SP4)
+
+### Module 1: `src/m1_data_pipeline/` (SP1a – Thu thập, Parser & Bảng phiên Parquet)
+- [x] **[A]** Chốt lược đồ 6 lớp hành vi (`src/common/taxonomy.py`), cấu hình repo nền tảng (`pyproject.toml`, `.gitattributes` – *chờ lệnh khởi tạo Git*) & hoàn thiện `docs/labeling_guide.md`.
+- [ ] **[B]** Tải dữ liệu Cowrie/Dionaea public & *Honey for the Agent*; viết Data Card vào `data/data_cards/`.
+- [x] **[A]** Viết `anonymizer.py`, `schema.py`, `cowrie_parser.py`: gom log JSON theo `(sensor, session)`, băm IP (`HMAC-SHA256`, salt không nằm trong code), che URL/IP trong lệnh, xuất `.parquet` vào `data/interim/sessions_parquet/`. Đã có 19 unit test.
+- [ ] **[B]** *(Tùy chọn, đã hạ ưu tiên cho kế hoạch 1 tuần)* `dionaea_parser.py`; bắt buộc: `honey_agent_loader.py` chuẩn hóa *Honey for the Agent* về `SESSION_COLUMNS` (cần xác nhận dataset có đúng định dạng Cowrie JSON không).
+- [ ] **[B]** Thực hiện EDA (`notebooks/01_eda_and_imbalance.ipynb`): phân bố lớp, độ dài phiên, lệnh phổ biến, bảng mất cân bằng lớp.
+- [x] **[A]** `splitter.py` (`group_split`, `split_report`, `save_splits`) đã viết sẵn, chia theo `src_ip_hash`. **[B]** chạy trên dữ liệu thật, kiểm tra lớp hiếm (`llm_agent`) có mặt ở val/test, lưu `data/splits/splits.json`.
+
+### Module 2: `src/m2_feature_engineering/` (SP1b – Trích xuất đặc trưng)
+- [ ] **[A]** `command_tfidf.py`: chuẩn hóa lệnh (tách/ẩn tham số động, giữ tên lệnh) và trích n-gram TF-IDF.
+- [ ] **[A]** `session_stats.py`: số lệnh, thời lượng phiên, trung bình & độ lệch chuẩn khoảng nghỉ, tỉ lệ lệnh lỗi, thống kê đăng nhập.
+- [ ] **[A]** `behavior_flags.py`: cờ hành vi (`wget`/`curl`, `chmod +x`, đọc `/etc/passwd`, lệnh dò hệ thống).
+- [ ] **[A]** Kiểm tra tự động không có cột IP trong ma trận đặc trưng; xuất ma trận & từ điển đặc trưng vào `data/processed/features/`.
+
+### Module 3: `src/m3_behavior_classifier/` (SP2 – Mô hình phân loại hành vi)
+- [ ] **[A + B]** Huấn luyện Logistic Regression, Random Forest, XGBoost có trọng số lớp (`class_weight`) với `random_seed: 42`.
+- [ ] **[A + B]** Tính `macro-F1`, F1 từng lớp, ma trận nhầm lẫn và độ quan trọng đặc trưng; lưu vào `artifacts/metrics/` & `artifacts/figures/`.
+- [ ] **[B]** Thử nghiệm xử lý mất cân bằng lớp (oversampling chỉ trên tập `train`), lập bảng ablation trước/sau (đặc biệt với lớp hiếm `llm_agent`).
+- [ ] **[B]** Phân tích lỗi (error analysis): các cặp lớp hay nhầm, ví dụ phiên dự đoán sai.
+- [ ] **[B]** *(Đã cắt giảm cho kế hoạch nước rút 1 tuần)* Không bắt buộc thử LSTM / Transformer; tập trung chốt kết quả LR, RF, XGBoost.
+
+### Module 4: `src/m4_adaptive_policy/` (SP3a – Chính sách phản hồi thích ứng & Mô phỏng)
+- [ ] **[A]** `state_action_space.py`: định nghĩa trạng thái (lớp dự đoán, độ tin cậy, bước hiện tại, cờ tải file) & **4 hành động phản hồi MVP** (`static_default`, `tarpit_delay`, `mock_rich_output`, `early_terminate`).
+- [ ] **[A]** `rule_policy.py`: xây dựng chính sách phản hồi dựa trên luật.
+- [ ] **[A]** `attacker_simulator.py`: dựng bộ mô phỏng kẻ tấn công và hàm phần thưởng (thông tin thu được trừ chi phí; ghi rõ giới hạn tham số giả định trong báo cáo).
+- [ ] **[A]** `bandit_policy.py`: triển khai Contextual Bandit, làm ablation so sánh Bandit vs. Luật vs. Phản hồi tĩnh; đo độ trễ suy luận (classifier + policy).
+
+### Module 5: `src/m5_sandbox_eval/` & `sandbox/` (SP3b & SP4 – Sandbox, Độ trễ & Analyst Utility)
+- [ ] **[C]** Dựng VM `t15-lab` cô lập mạng `host-only`, cài Cowrie sạch, chụp snapshot gốc (`sandbox/network_isolation/`).
+- [ ] **[C]** Viết script sinh phiên tấn công có nhãn trong lab (`src/m5_sandbox_eval/lab_traffic_gen/`) cho các kịch bản: quét, brute-force, tải file giả, bot, gõ tay.
+- [ ] **[C]** Đo **Response Latency baseline** của Cowrie tĩnh (trung vị, p95, p99) và tính **Analyst Utility baseline** (4 chỉ số).
+- [ ] **[A + C]** Xây dựng cầu nối `cowrie_bridge/` tích hợp bộ phân loại + chính sách vào Cowrie trong sandbox.
+- [ ] **[C]** Chạy đối chiếu cùng kịch bản trên bản tĩnh (`sandbox/cowrie_static/`) và bản thích ứng (`sandbox/cowrie_adaptive/`); đo latency end-to-end và 4 chỉ số Analyst Utility chính thức.
+- [ ] **[A + C]** Hoàn thiện `notebooks/05_end_to_end_demo.ipynb` chạy xuyên suốt từ log → phiên → dự đoán → hành động đề xuất.
+
+---
+
+## 2. Mốc kiểm soát theo Timeline 5 tuần (Kế hoạch nhóm)
+
+| Tuần | Mục tiêu trọng tâm | A (Phong) | B (Cao Tài) | C (Quốc Khánh) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Tuần 1** *(31/10 – 08/11)* | Nền tảng, Pipeline, Baseline & Ghép Sandbox sơ bộ | Thiết lập repo & nhãn; parser Cowrie → Parquet; trích đặc trưng; cùng B train LR/RF/XGB; viết Rule/Bandit + Simulator; ghép sandbox & demo notebook | Tải Cowrie/Dionaea + Honey for the Agent, làm Data Card; EDA + parser Dionaea; chia train/val/test theo nguồn; xử lý lệch lớp & lớp LLM; phân tích lỗi | Dựng VM `t15-lab` host-only + snapshot; sinh log có nhãn trong lab; đo latency & 4 chỉ số Analyst Utility baseline; viết cầu nối Cowrie; chạy đối chiếu sơ bộ; dựng khung slide |
+| **Tuần 2** *(09/11 – 15/11)* | Tinh chỉnh phương pháp & Đánh giá chính thức | So sánh Bandit vs. Luật, làm ablation từng thành phần, ghi rõ tham số mô phỏng | Hoàn thiện `macro-F1` & F1 từng lớp; thử thêm LSTM/Transformer (nếu kịp) | Đo chính thức latency end-to-end (p50/p95/p99) và 4 chỉ số Analyst Utility giữa bản thích ứng vs. bản tĩnh |
+| **Tuần 3** *(16/11 – 22/11)* | Viết báo cáo ACM (tối đa 8 trang) | Chương hệ thống, chính sách, mô phỏng, thiết lập thí nghiệm; ráp khung báo cáo | Chương dữ liệu & mô hình (nguồn dữ liệu, gán nhãn, đặc trưng, kết quả phân loại) | Chương đánh giá thực nghiệm (latency, analyst utility, đối chứng với baseline tĩnh) |
+| **Tuần 4** *(23/11 – 29/11)* | Dự phòng & Hoàn thiện Slide/Poster | Chạy bổ sung nếu thiếu/mâu thuẫn số liệu; sửa nháp báo cáo | Bổ sung phân tích còn thiếu; làm slide phần dữ liệu & mô hình | Chạy lại thí nghiệm cần thiết; làm slide phần đánh giá |
+| **Tuần 5** *(30/11 – 03/12)* | Đóng băng thực nghiệm & Tổng duyệt | Đóng băng code/seed, ráp báo cáo tổng, kiểm khớp số liệu, chạy lại demo | Rà soát chương phụ trách & slide, tập phản biện | Rà soát chương phụ trách & slide, tập phản biện |
+
+---
+
+## 3. Checklist Sản phẩm bắt buộc nộp môn NT522 (`deliverables/`)
+- [ ] Proposal 1 trang (`deliverables/proposal/`)
+- [ ] Báo cáo Milestone A & B (`deliverables/milestones/`)
+- [ ] Mã nguồn sạch + `configs/` + `requirements.txt` + `README.md` tái lập được
+- [ ] Báo cáo cuối kỳ định dạng ACM tối đa 8 trang (`deliverables/report_acm/`)
+- [ ] Slide thuyết trình (`deliverables/slides/`)
+- [ ] Poster (`deliverables/poster/`)
+- [ ] Demo tái lập được (`notebooks/05_end_to_end_demo.ipynb` & `deliverables/demo/`)
