@@ -12,20 +12,20 @@ Tài liệu này dùng để theo dõi tiến độ từng **Module (M1 → M5)*
 ### Module 1: `src/m1_data_pipeline/` (SP1a – Thu thập, Parser & Bảng phiên Parquet)
 - [x] **[A]** Chốt lược đồ 6 lớp hành vi (`src/common/taxonomy.py`), cấu hình repo nền tảng (`pyproject.toml`, `.gitattributes` – *chờ lệnh khởi tạo Git*) & hoàn thiện `docs/labeling_guide.md`.
 - [ ] **[B]** Tải dữ liệu Cowrie/Dionaea public & *Honey for the Agent*; viết Data Card vào `data/data_cards/`.
-- [x] **[A]** Viết `anonymizer.py`, `schema.py`, `cowrie_parser.py`: gom log JSON theo `(sensor, session)`, băm IP (`HMAC-SHA256`, salt không nằm trong code), che URL/IP trong lệnh, xuất `.parquet` vào `data/interim/sessions_parquet/`. Đã có 19 unit test.
+- [x] **[A]** Viết `anonymizer.py`, `schema.py`, `cowrie_parser.py`: gom log JSON theo `(sensor, session)`, băm IP (`HMAC-SHA256`, salt không nằm trong code), che URL/IP trong lệnh, xuất `.parquet` vào `data/interim/sessions_parquet/`. Đã có 21 unit test và đã parse thành công 1.4 GB log thật (`518,192` phiên → `cowrie_kaggle.parquet` `24.7 MB`, kèm Data Card `data/data_cards/cowrie_kaggle_card.md`).
 - [ ] **[B]** *(Tùy chọn, đã hạ ưu tiên cho kế hoạch 1 tuần)* `dionaea_parser.py`; bắt buộc: `honey_agent_loader.py` chuẩn hóa *Honey for the Agent* về `SESSION_COLUMNS` (cần xác nhận dataset có đúng định dạng Cowrie JSON không).
 - [ ] **[B]** Thực hiện EDA (`notebooks/01_eda_and_imbalance.ipynb`): phân bố lớp, độ dài phiên, lệnh phổ biến, bảng mất cân bằng lớp.
 - [x] **[A]** `splitter.py` (`group_split`, `split_report`, `save_splits`) đã viết sẵn, chia theo `src_ip_hash`. **[B]** chạy trên dữ liệu thật, kiểm tra lớp hiếm (`llm_agent`) có mặt ở val/test, lưu `data/splits/splits.json`.
 
 ### Module 2: `src/m2_feature_engineering/` (SP1b – Trích xuất đặc trưng)
-- [ ] **[A]** `command_tfidf.py`: chuẩn hóa lệnh (tách/ẩn tham số động, giữ tên lệnh) và trích n-gram TF-IDF.
-- [ ] **[A]** `session_stats.py`: số lệnh, thời lượng phiên, trung bình & độ lệch chuẩn khoảng nghỉ, tỉ lệ lệnh lỗi, thống kê đăng nhập.
-- [ ] **[A]** `behavior_flags.py`: cờ hành vi (`wget`/`curl`, `chmod +x`, đọc `/etc/passwd`, lệnh dò hệ thống).
-- [ ] **[A]** Kiểm tra tự động không có cột IP trong ma trận đặc trưng; xuất ma trận & từ điển đặc trưng vào `data/processed/features/`.
+- [x] **[A]** `command_tfidf.py`: tách lệnh ghép (`;`, `&&`, `||`, `|`), chuẩn hóa tên lệnh và trích n-gram TF-IDF.
+- [x] **[A]** `session_stats.py`: 20 đặc trưng thống kê phiên, khoảng nghỉ IAT, độ trễ lệnh đầu, tỉ lệ lệnh lỗi và thống kê đăng nhập (sạch `NaN`/`Inf`).
+- [x] **[A]** `behavior_flags.py`: 7 cờ hành vi (`wget`/`curl -O`, `chmod +x`, `/etc/passwd`/`.ssh`, lệnh dò hệ thống, persistence/cleanup, điều hướng tương tác, giao thức Telnet).
+- [x] **[A]** `feature_pipeline.py`: chốt chặn tự động cấm `src_ip_hash`/`label_id`/`rule_hint_label_id`, hỗ trợ `transform_single()` cho sandbox và xuất ma trận `.npz` + `feature_dictionary.json` + `feature_extractor.joblib`.
 
 ### Module 3: `src/m3_behavior_classifier/` (SP2 – Mô hình phân loại hành vi)
-- [ ] **[A + B]** Huấn luyện Logistic Regression, Random Forest, XGBoost có trọng số lớp (`class_weight`) với `random_seed: 42`.
-- [ ] **[A + B]** Tính `macro-F1`, F1 từng lớp, ma trận nhầm lẫn và độ quan trọng đặc trưng; lưu vào `artifacts/metrics/` & `artifacts/figures/`.
+- [x] **[A]** Xây dựng `baselines.py`, `evaluate_classifier.py`, `train_pipeline.py`: huấn luyện LR, RF, XGBoost với đối chứng Ablation (`unweighted` vs `balanced`), `random_seed: 42`, chia tập theo `src_ip_hash` và đóng gói `ClassifierBundle` (`predict_single` đo `inference_ms`).
+- [x] **[A]** Xuất tự động `macro-F1`, F1 từng lớp, ma trận nhầm lẫn, top feature importance và danh sách mẫu nhầm vào `artifacts/metrics/` *(đã chạy kiểm chứng `--dev-smoke`; chờ ghép thêm dữ liệu nhãn thật của B & C để chốt bảng chính thức)*.
 - [ ] **[B]** Thử nghiệm xử lý mất cân bằng lớp (oversampling chỉ trên tập `train`), lập bảng ablation trước/sau (đặc biệt với lớp hiếm `llm_agent`).
 - [ ] **[B]** Phân tích lỗi (error analysis): các cặp lớp hay nhầm, ví dụ phiên dự đoán sai.
 - [ ] **[B]** *(Đã cắt giảm cho kế hoạch nước rút 1 tuần)* Không bắt buộc thử LSTM / Transformer; tập trung chốt kết quả LR, RF, XGBoost.

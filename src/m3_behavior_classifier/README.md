@@ -1,10 +1,27 @@
 # Module 3: Behavior Classifier (`src/m3_behavior_classifier`)
 
-- **Đáp ứng:** SP2 (Mô hình phân loại hành vi 6 lớp & đánh giá `macro-F1`)
+- **Đáp ứng:** SP2 (Mô hình phân loại hành vi 6 lớp, Ablation mất cân bằng lớp & đánh giá `macro-F1`)
 - **Phụ trách:** Phong (A) & Tài (B)
 
-## Các tệp dự kiến triển khai
-- `baselines.py`: Huấn luyện Logistic Regression, Random Forest, XGBoost với trọng số lớp (`class_weight`).
-- `imbalance.py`: Xử lý mất cân bằng dữ liệu (oversampling chỉ áp dụng trên tập `train`) và so sánh ablation trước/sau.
-- `sequence_models.py`: *(Mở rộng Tuần 2)* Mô hình chuỗi LSTM / Transformer nhẹ trên chuỗi lệnh để đối chiếu với đặc trưng thống kê.
-- `evaluate_classifier.py`: Tính `macro-F1`, F1 từng lớp, ma trận nhầm lẫn, feature importance và xuất mẫu dự đoán sai phục vụ phân tích lỗi.
+## Các tệp trong Module
+- `baselines.py`:
+  - Khởi tạo 3 mô hình chuẩn (`LogisticRegression`, `RandomForestClassifier`, `EncodedXGBClassifier`) với `seed=42`, hỗ trợ bật/tắt trọng số lớp cân bằng (`class_weight="balanced"` và `compute_sample_weight` + `LabelEncoder` an toàn cho XGBoost).
+  - `ClassifierBundle`: Đóng gói trọn bộ `SessionFeatureExtractor` + mô hình tốt nhất vào 1 file `.joblib` duy nhất kèm hàm `predict_single(session_dict)` có đo sẵn `inference_ms` cho Bước 5 & 6.
+- `evaluate_classifier.py`: Tính `macro-F1`, `weighted-F1`, `Precision/Recall/F1` từng lớp, ma trận nhầm lẫn có nhãn (`build_confusion_matrix_df`), độ quan trọng đặc trưng (`extract_feature_importance`) và xuất phiên dự đoán sai (`collect_misclassified_sessions`).
+- `train_pipeline.py`:
+  - Chia tập `GroupShuffleSplit` theo `src_ip_hash` (không trùng nguồn giữa `train/val/test`), chỉ `fit` đặc trưng trên `train`.
+  - Huấn luyện đối chứng **3 mô hình × 2 chế độ (`unweighted` vs `balanced`)** xuất bảng Ablation `model_comparison.csv`, `per_class_metrics.csv`, `confusion_matrix_best.csv`, `feature_importance_best.csv`, `misclassified_sessions_best.csv` và `best_classifier.joblib`.
+
+## Cách chạy từ dòng lệnh
+
+```powershell
+# 1. Chạy chính thức khi đã có các bảng Parquet gán nhãn thật (Lab của C + Honey for the Agent):
+python -m src.m3_behavior_classifier.train_pipeline `
+  -i data/interim/sessions_parquet/lab_labeled.parquet data/interim/sessions_parquet/honey_agent.parquet `
+  --save-splits data/splits/splits.json
+
+# 2. Chạy thử kiểm chứng pipeline & sinh model _dev tạm thời cho Bước 5-6:
+python -m src.m3_behavior_classifier.train_pipeline `
+  -i data/interim/sessions_parquet/cowrie_kaggle.parquet `
+  --dev-smoke
+```

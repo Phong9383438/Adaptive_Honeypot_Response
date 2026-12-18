@@ -18,6 +18,7 @@ data/processed/features/*
 !data/processed/features/.gitkeep
 artifacts/models/*
 !artifacts/models/.gitkeep
+artifacts/metrics/*_dev.*
 artifacts/logs_benchmark/*
 !artifacts/logs_benchmark/.gitkeep
 
