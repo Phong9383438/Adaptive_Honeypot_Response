@@ -39,6 +39,20 @@ policy:
     - "mock_rich_output"     # Return realistic fake output (keep human/LLM engaged)
     - "early_terminate"      # Drop noisy low-value recon sessions early
 
+  # Every action may only touch the current session inside the isolated lab.
+  action_scope: "sandbox_session"
+  default_action: "static_default"
+  # Below this classifier confidence the policy falls back to default_action.
+  confidence_threshold: 0.6
+  # Expert SOC rule table (strong baseline for the bandit). Keys = taxonomy.classes names.
+  rule_table:
+    recon_scan: "early_terminate"
+    brute_force: "tarpit_delay"
+    malware_delivery: "static_default"   # keep behavior stock so the payload is captured
+    automated_bot: "tarpit_delay"
+    human_interactive: "mock_rich_output"
+    llm_agent: "mock_rich_output"
+
 # Required evaluation metrics (SP2, SP3, SP4)
 evaluation:
   classification_primary_metric: "macro_f1"
