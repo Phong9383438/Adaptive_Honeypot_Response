@@ -62,3 +62,47 @@ evaluation:
     - "iocs_extracted_count"
     - "mitre_attck_coverage"
     - "manual_review_workload"
+
+# Attacker simulator (M4). ALL numbers below are modelling ASSUMPTIONS set by the
+# team, not measurements from Cowrie; report them as such (see safety_and_threat_model.md).
+simulator:
+  max_steps: 30                 # hard cap on attacker commands per episode
+  info_weight: 1.0              # weight of information gain in the reward
+  cost_weight: 1.0              # weight of action cost in the reward
+  classifier_accuracy: 0.85     # P(predicted class == true class) per episode
+  confidence_correct: [0.7, 1.0]   # uniform range of confidence when prediction is right
+  confidence_wrong: [0.4, 0.8]     # uniform range of confidence when prediction is wrong
+  class_prior:                  # P(true class) when an episode starts
+    recon_scan: 0.30
+    brute_force: 0.25
+    malware_delivery: 0.10
+    automated_bot: 0.20
+    human_interactive: 0.10
+    llm_agent: 0.05
+  download_prob_per_step:       # P(session drops/fetches a file at a command)
+    recon_scan: 0.0
+    brute_force: 0.0
+    malware_delivery: 0.3
+    automated_bot: 0.05
+    human_interactive: 0.02
+    llm_agent: 0.05
+  info_gain_per_command:        # analyst value of one more command (IoC/TTP proxy)
+    recon_scan: 0.2
+    brute_force: 0.1
+    malware_delivery: 1.0
+    automated_bot: 0.5
+    human_interactive: 1.5
+    llm_agent: 1.5
+  action_cost:                  # resource / risk cost of applying the action per step
+    static_default: 0.0
+    tarpit_delay: 0.05
+    mock_rich_output: 0.10
+    early_terminate: 0.0
+  # P(attacker keeps going after the response). early_terminate always ends the session.
+  continue_prob:
+    recon_scan:        {static_default: 0.50, tarpit_delay: 0.30, mock_rich_output: 0.60, early_terminate: 0.0}
+    brute_force:       {static_default: 0.80, tarpit_delay: 0.85, mock_rich_output: 0.80, early_terminate: 0.0}
+    malware_delivery:  {static_default: 0.85, tarpit_delay: 0.50, mock_rich_output: 0.80, early_terminate: 0.0}
+    automated_bot:     {static_default: 0.80, tarpit_delay: 0.65, mock_rich_output: 0.75, early_terminate: 0.0}
+    human_interactive: {static_default: 0.70, tarpit_delay: 0.50, mock_rich_output: 0.90, early_terminate: 0.0}
+    llm_agent:         {static_default: 0.70, tarpit_delay: 0.60, mock_rich_output: 0.92, early_terminate: 0.0}

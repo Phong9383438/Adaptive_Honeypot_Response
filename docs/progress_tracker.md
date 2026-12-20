@@ -33,7 +33,7 @@ Tài liệu này dùng để theo dõi tiến độ từng **Module (M1 → M5)*
 ### Module 4: `src/m4_adaptive_policy/` (SP3a – Chính sách phản hồi thích ứng & Mô phỏng)
 - [x] **[A]** `state_action_space.py`: định nghĩa trạng thái (lớp dự đoán, độ tin cậy, bước hiện tại, cờ tải file) & **4 hành động phản hồi MVP** (`static_default`, `tarpit_delay`, `mock_rich_output`, `early_terminate`).
 - [x] **[A]** `rule_policy.py`: xây dựng chính sách phản hồi dựa trên luật.
-- [ ] **[A]** `attacker_simulator.py`: dựng bộ mô phỏng kẻ tấn công và hàm phần thưởng (thông tin thu được trừ chi phí; ghi rõ giới hạn tham số giả định trong báo cáo).
+- [x] **[A]** `attacker_simulator.py`: dựng bộ mô phỏng kẻ tấn công và hàm phần thưởng (thông tin thu được trừ chi phí; ghi rõ giới hạn tham số giả định trong báo cáo).
 - [ ] **[A]** `bandit_policy.py`: triển khai Contextual Bandit, làm ablation so sánh Bandit vs. Luật vs. Phản hồi tĩnh; đo độ trễ suy luận (classifier + policy).
 
 ### Module 5: `src/m5_sandbox_eval/` & `sandbox/` (SP3b & SP4 – Sandbox, Độ trễ & Analyst Utility)
