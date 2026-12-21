@@ -1,0 +1,146 @@
+[
+ {
+  "classifier_accuracy": 0.6,
+  "policy": "static",
+  "n": 3000,
+  "mean_reward": 2.1353333333333335,
+  "mean_info": 2.1353333333333335,
+  "mean_cost": 0.0,
+  "mean_commands": 3.959
+ },
+ {
+  "classifier_accuracy": 0.6,
+  "policy": "rule",
+  "n": 3000,
+  "mean_reward": 2.5524666666666667,
+  "mean_info": 2.7364333333333337,
+  "mean_cost": 0.1839666666666667,
+  "mean_commands": 4.273333333333333
+ },
+ {
+  "classifier_accuracy": 0.6,
+  "policy": "bandit_untrained",
+  "n": 3000,
+  "mean_reward": 2.1353333333333335,
+  "mean_info": 2.1353333333333335,
+  "mean_cost": 0.0,
+  "mean_commands": 3.959
+ },
+ {
+  "classifier_accuracy": 0.6,
+  "policy": "bandit",
+  "n": 3000,
+  "mean_reward": 2.4154,
+  "mean_info": 2.5575333333333337,
+  "mean_cost": 0.14213333333333333,
+  "mean_commands": 4.268
+ },
+ {
+  "classifier_accuracy": 0.75,
+  "policy": "static",
+  "n": 3000,
+  "mean_reward": 2.0950666666666664,
+  "mean_info": 2.0950666666666664,
+  "mean_cost": 0.0,
+  "mean_commands": 3.9523333333333333
+ },
+ {
+  "classifier_accuracy": 0.75,
+  "policy": "rule",
+  "n": 3000,
+  "mean_reward": 2.7550499999999998,
+  "mean_info": 2.9601333333333337,
+  "mean_cost": 0.20508333333333334,
+  "mean_commands": 4.415333333333334
+ },
+ {
+  "classifier_accuracy": 0.75,
+  "policy": "bandit_untrained",
+  "n": 3000,
+  "mean_reward": 2.0950666666666664,
+  "mean_info": 2.0950666666666664,
+  "mean_cost": 0.0,
+  "mean_commands": 3.9523333333333333
+ },
+ {
+  "classifier_accuracy": 0.75,
+  "policy": "bandit",
+  "n": 3000,
+  "mean_reward": 2.6525999999999996,
+  "mean_info": 2.7808999999999995,
+  "mean_cost": 0.1283,
+  "mean_commands": 4.33
+ },
+ {
+  "classifier_accuracy": 0.85,
+  "policy": "static",
+  "n": 3000,
+  "mean_reward": 2.109,
+  "mean_info": 2.109,
+  "mean_cost": 0.0,
+  "mean_commands": 3.9246666666666665
+ },
+ {
+  "classifier_accuracy": 0.85,
+  "policy": "rule",
+  "n": 3000,
+  "mean_reward": 2.8898999999999995,
+  "mean_info": 3.111066666666667,
+  "mean_cost": 0.2211666666666667,
+  "mean_commands": 4.548
+ },
+ {
+  "classifier_accuracy": 0.85,
+  "policy": "bandit_untrained",
+  "n": 3000,
+  "mean_reward": 2.109,
+  "mean_info": 2.109,
+  "mean_cost": 0.0,
+  "mean_commands": 3.9246666666666665
+ },
+ {
+  "classifier_accuracy": 0.85,
+  "policy": "bandit",
+  "n": 3000,
+  "mean_reward": 2.81,
+  "mean_info": 2.9667000000000003,
+  "mean_cost": 0.15670000000000003,
+  "mean_commands": 4.474666666666667
+ },
+ {
+  "classifier_accuracy": 1.0,
+  "policy": "static",
+  "n": 3000,
+  "mean_reward": 2.0807,
+  "mean_info": 2.0807,
+  "mean_cost": 0.0,
+  "mean_commands": 3.9346666666666668
+ },
+ {
+  "classifier_accuracy": 1.0,
+  "policy": "rule",
+  "n": 3000,
+  "mean_reward": 3.0534499999999993,
+  "mean_info": 3.2849000000000004,
+  "mean_cost": 0.23145000000000004,
+  "mean_commands": 4.655666666666667
+ },
+ {
+  "classifier_accuracy": 1.0,
+  "policy": "bandit_untrained",
+  "n": 3000,
+  "mean_reward": 2.0807,
+  "mean_info": 2.0807,
+  "mean_cost": 0.0,
+  "mean_commands": 3.9346666666666668
+ },
+ {
+  "classifier_accuracy": 1.0,
+  "policy": "bandit",
+  "n": 3000,
+  "mean_reward": 2.6714666666666664,
+  "mean_info": 2.756266666666667,
+  "mean_cost": 0.08480000000000001,
+  "mean_commands": 4.283
+ }
+]
