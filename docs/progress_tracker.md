@@ -40,9 +40,9 @@ Tài liệu này dùng để theo dõi tiến độ từng **Module (M1 → M5)*
 - [ ] **[C]** Dựng VM `t15-lab` cô lập mạng `host-only`, cài Cowrie sạch, chụp snapshot gốc (`sandbox/network_isolation/`).
 - [ ] **[C]** Viết script sinh phiên tấn công có nhãn trong lab (`src/m5_sandbox_eval/lab_traffic_gen/`) cho các kịch bản: quét, brute-force, tải file giả, bot, gõ tay.
 - [ ] **[C]** Đo **Response Latency baseline** của Cowrie tĩnh (trung vị, p95, p99) và tính **Analyst Utility baseline** (4 chỉ số).
-- [ ] **[A + C]** Xây dựng cầu nối `cowrie_bridge/` tích hợp bộ phân loại + chính sách vào Cowrie trong sandbox.
+- [ ] **[A + C]** Xây dựng cầu nối `cowrie_bridge/` tích hợp bộ phân loại + chính sách vào Cowrie trong sandbox *(A đã xong `cowrie_bridge/decision_engine.py` + unit tests nối thông M1→M4; chờ C gắn hook vào Cowrie trong VM `t15-lab`)*.
 - [ ] **[C]** Chạy đối chiếu cùng kịch bản trên bản tĩnh (`sandbox/cowrie_static/`) và bản thích ứng (`sandbox/cowrie_adaptive/`); đo latency end-to-end và 4 chỉ số Analyst Utility chính thức.
-- [ ] **[A + C]** Hoàn thiện `notebooks/05_end_to_end_demo.ipynb` chạy xuyên suốt từ log → phiên → dự đoán → hành động đề xuất.
+- [x] **[A]** Hoàn thiện `notebooks/05_end_to_end_demo.ipynb` chạy xuyên suốt từ log → phiên → dự đoán → hành động đề xuất & đối chiếu chính sách.
 
 ---
 
