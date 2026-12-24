@@ -24,8 +24,8 @@ Kiểm tra bổ sung bằng tay (nên làm một lần):
 - [ ] `ip neigh` trong VM chỉ thấy `192.168.56.1`
 
 ## C. Cowrie sạch
-- [ ] Commit Cowrie ghi lại: `________________` (`git rev-parse HEAD`)
-- [ ] `userdb.txt` của lab đã cài (`sandbox/cowrie_static/userdb.txt`)
+- [x] Commit Cowrie ghi lại: `d203e8e53fc8f3784f6efd7659b08af4093b5eca` (`git rev-parse HEAD`, cowrie 3.1.14.dev11, Python 3.12.3, Ubuntu 24.04.5)
+- [x] `userdb.txt` của lab đã cài (đã thử: `bf-*` bị từ chối, mật khẩu khác vào được) (`sandbox/cowrie_static/userdb.txt`)
 - [ ] `var/log/cowrie/cowrie.json` rỗng, `var/lib/cowrie/downloads/` rỗng
 - [ ] Đăng nhập thử từ host bằng ssh vào `:2222` thấy prompt `root@svr04:~# `
 
@@ -37,10 +37,16 @@ Kiểm tra bổ sung bằng tay (nên làm một lần):
 | `s2-lab-clean-isolated` | Cowrie sạch + đã gỡ NAT + mục A, B, C đều PASS | **Gốc cho mọi đợt thực nghiệm** (static & adaptive) |
 | `s3-adaptive-hook` *(sau)* | Hook `DecisionEngine` đã gắn (xem `../cowrie_adaptive/HOOK_DESIGN.md`) | Chạy bản thích ứng |
 
-- [ ] `s0-ubuntu-clean` đã chụp
+- [x] `s0-ubuntu-clean` đã chụp
 - [ ] `s2-lab-clean-isolated` đã chụp **sau khi** B1-B9 PASS
 - [ ] Mỗi đợt chạy: restore `s2` trước, ghi tên đợt + giờ vào bảng dưới
 
 | Đợt | Điều kiện (static/adaptive) | Restore snapshot lúc | Seed | Ghi chú |
 |---|---|---|---|---|
 | | | | | |
+
+## E. Ghi chú lệch so với tài liệu (Cowrie `d203e8e5`)
+- `etc/cowrie.cfg.dist` không còn ở `etc/`: file nằm ở `src/cowrie/data/etc/cowrie.cfg.dist`, `etc/` ban đầu trống.
+- `pip install -r requirements.txt` chỉ cài thư viện; phải chạy thêm `python -m pip install -e .` để có lệnh `cowrie`.
+- Khởi động/dừng bằng `cowrie start|stop|status` (trong venv), không có `bin/cowrie`.
+- `/home/cowrie` có quyền 750: `labadmin` không đọc được, mọi thao tác trong đó dùng `sudo -u cowrie`.

@@ -2,7 +2,7 @@
 
 Bản **tĩnh** = Cowrie cấu hình mặc định, không hook. Đây là điều kiện đối chứng cho mọi đo đạc (latency, Analyst Utility). Cài trong giai đoạn 1 của [`../network_isolation/README.md`](../network_isolation/README.md) (khi VM còn card NAT tạm thời).
 
-> Các lệnh dưới đây theo tài liệu cài đặt chính thức của Cowrie (Debian/Ubuntu, cài từ source), **chưa chạy thử trong VM của nhóm**. Tên gói/khóa cấu hình có thể khác theo phiên bản: nếu lệnh nào báo lỗi thì đối chiếu <https://docs.cowrie.org> rồi ghi lại chỗ khác vào `CHECKLIST.md`.
+> Các lệnh dưới đây đã chạy thật trong VM `t15-lab` (Ubuntu 24.04.5, Python 3.12.3, Cowrie commit `d203e8e5`, xem `CHECKLIST.md` mục C/E). Với phiên bản khác, nếu lệnh nào báo lỗi thì đối chiếu <https://docs.cowrie.org> rồi ghi chỗ khác vào `CHECKLIST.md`.
 
 ## 1. Cài đặt
 
@@ -13,8 +13,9 @@ sudo su - cowrie
 git clone https://github.com/cowrie/cowrie && cd cowrie
 python3 -m venv cowrie-env && source cowrie-env/bin/activate
 python -m pip install --upgrade pip
-python -m pip install --upgrade -r requirements.txt     # phiên bản mới: có thể là `pip install -e .`
-cp etc/cowrie.cfg.dist etc/cowrie.cfg
+python -m pip install --upgrade -r requirements.txt
+python -m pip install -e .                               # bắt buộc ở bản mới: tạo lệnh `cowrie` trong venv
+cp src/cowrie/data/etc/cowrie.cfg.dist etc/cowrie.cfg    # bản mới: file .dist nằm trong src/, không còn ở etc/
 git rev-parse HEAD                                       # GHI LẠI commit này vào CHECKLIST.md
 ```
 
@@ -34,9 +35,9 @@ Không cần `authbind`: Cowrie nghe cổng `2222` (không cần root), còn `ss
 ## 3. Chạy & kiểm tra
 
 ```bash
-source cowrie-env/bin/activate && bin/cowrie start
+source cowrie-env/bin/activate && cowrie start
 ss -ltn | grep 2222                 # phải thấy 0.0.0.0:2222
-bin/cowrie status
+cowrie status
 ```
 Thử từ host (sau giai đoạn 2): `ssh -p 2222 root@192.168.56.10` (mật khẩu bất kỳ không bắt đầu bằng `bf-`) → thấy prompt `root@svr04:~# `.
 
@@ -51,5 +52,5 @@ Cowrie tải tệp này thật (lưu ở `var/lib/cowrie/downloads/`), nhưng ch
 ## 5. Trước khi chụp snapshot `s2-lab-clean-isolated`
 
 ```bash
-bin/cowrie stop && rm -f var/log/cowrie/cowrie.json* var/log/cowrie/cowrie.log* var/lib/cowrie/downloads/* && bin/cowrie start
+cowrie stop && rm -f var/log/cowrie/cowrie.json* var/log/cowrie/cowrie.log* var/lib/cowrie/downloads/* && cowrie start
 ```
