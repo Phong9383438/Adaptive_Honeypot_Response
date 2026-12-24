@@ -45,7 +45,8 @@ Kiểm tra bổ sung bằng tay (nên làm một lần):
 |---|---|---|---|---|
 | `run01_static` | static, 40 phiên/kịch bản (200 phiên), `--time-scale 0.2` | 2026-12-24 ~17:58 UTC (restore `s2`) | 42 | 200/200 phiên khớp nhãn, 0 không khớp, 0 mismatch đăng nhập; `malware_download` có `file_download.failed` (mục G). Dữ liệu: `data/raw/lab_labeled/run01_static/` (gitignore) |
 | `run02_adaptive_dev` | adaptive (hook `t15adaptive` + sidecar `rule`, model `_dev`; thư mục cũ `run02_adaptive`), 200 phiên, `--time-scale 0.2` | 2026-12-24 ~18:44 UTC (snapshot `s3-adaptive-hook`, Cowrie dọn log + restart) | 42 | 200/200 khớp nhãn, 0 mismatch; 160 quyết định, **100% `early_terminate`** (dự đoán `recon_scan`), 0 fail-open. Dữ liệu: `data/raw/lab_labeled/run02_adaptive_dev/` (gitignore) |
-| `run02_adaptive` | adaptive (hook + sidecar `rule`, **model chính thức** LR balanced), 200 phiên, `--time-scale 0.2` | 2026-12-24 ~22:13 UTC (restore `s3-adaptive-hook`, Cowrie dọn log + restart) | 42 | 200/200 khớp nhãn, 0 mismatch; 421 quyết định, 0 fail-open. Dữ liệu: `data/raw/lab_labeled/run02_adaptive/` (gitignore) |
+| `run02_adaptive_first_official` | adaptive (model chính thức, chưa có guard, chưa NODELAY; mục J) |  2026-12-24 ~22:13 UTC | 42 | xem mục J; dữ liệu `run02_adaptive_first_official/` (gitignore) |
+| `run02_adaptive` | adaptive (hook + sidecar `rule`, **model chính thức** LR balanced, guard >=3 lệnh, TCP_NODELAY; mục K), 200 phiên, `--time-scale 0.2` | 2026-12-24 ~23:01 UTC (restore `s3-adaptive-hook` bằng `vmrun`, cài hook mới, Cowrie dọn log + restart) | 42 | 200/200 khớp nhãn, 0 mismatch; 753 quyết định, 0 fail-open. Dữ liệu: `data/raw/lab_labeled/run02_adaptive/` (gitignore) |
 | | | | | |
 
 ## E. Ghi chú lệch so với tài liệu (Cowrie `d203e8e5`)
@@ -91,7 +92,7 @@ Số liệu ở `artifacts/metrics/run02_adaptive_dev/`.
 - Nhắc: bật lại rule Block `python.exe` (Python 3.14, Public) đã tắt để mở cổng 7070.
 
 ## J. `run02_adaptive` chính thức (model `best_classifier.joblib`, `rule`) vs `run01_static`
-Số liệu ở `artifacts/metrics/run02_adaptive/` (`analyst_utility.json`, `adaptive_summary.json`). Model huấn luyện trên lab `run01_static` + Honey for the Agent, nên đánh giá trên cùng kịch bản lab là **trong phân phối** (xem hạn chế ở tracker).
+Số liệu ở `artifacts/metrics/run02_adaptive_first_official/` (lần chạy đầu, chưa có guard). Model huấn luyện trên lab `run01_static` + Honey for the Agent, nên đánh giá trên cùng kịch bản lab là **trong phân phối** (xem hạn chế ở tracker).
 
 | Chỉ số (200 phiên mỗi bên) | static | adaptive | delta |
 |---|---|---|---|
@@ -106,3 +107,20 @@ Số liệu ở `artifacts/metrics/run02_adaptive/` (`analyst_utility.json`, `ad
 - Chi phí hook: RTT sidecar p50 3,28 / p95 3,85 / p99 4,92 ms; suy luận p50 1,99 ms.
 - Latency SSH phía client của bản adaptive chỉ đo được ở `human_typing` (n=261): median 49,7 / p95 57,6 ms, so với static cùng kịch bản median 3,9 / p95 12,0 ms. Chênh ~46 ms **chưa giải thích được** (RTT sidecar chỉ ~3 ms, khoảng cách quyết định -> thực thi lệnh <0,5 ms); nghi ngờ Nagle/delayed ACK ở đường ghi bị trì hoãn. Chưa được báo cáo là chi phí của hook cho đến khi tìm ra nguyên nhân.
 - Dữ liệu `run02_adaptive_dev` (model `_dev`) giữ lại làm đối chứng pipeline.
+
+## K. `run02_adaptive` sau khi sửa (guard `early_terminate` >= 3 lệnh, `TCP_NODELAY`, log `t15.timing`)
+Số liệu ở `artifacts/metrics/run02_adaptive/`. Model chính thức (LR balanced), cùng seed 42 / `--time-scale 0.2` / 200 phiên; **trong phân phối** (model huấn luyện trên lab `run01_static`).
+
+| Chỉ số | static | adaptive | delta |
+|---|---|---|---|
+| Thời lượng phiên TB (s) | 4,567 | 4,576 | +0,009 |
+| Lệnh hợp lệ TB / phiên | 6,112 | 6,112 | 0 |
+| IoC duy nhất | 292 | 292 | 0 |
+| Kỹ thuật MITRE | 11 | 11 | 0 |
+| Phiên cần analyst xem lại (replay offline) | 200 | 160 | -40 (0 phiên đáng xem bị lọc nhầm) |
+
+- Quyết định (753, 0 fail-open): `static_default` 381, `mock_rich_output` 332, `tarpit_delay` 40 (bot đúng lớp `automated_bot`), **0 `early_terminate`** (184 quyết định bị guard hạ cấp trong đó có một phần `recon_scan` ở lệnh 1-2). `malware_download`: 95/160 lệnh dự đoán `malware_delivery` ở lệnh >= 3.
+- Hệ quả: hết cắt nhầm malware/bot, mất IoC/MITRE = 0, nhưng cũng không còn `early_terminate` nào chạy thật; con số 160 ở dòng cuối là replay offline của `analyst_utility` trên cả phiên, không phải hành động trực tiếp của hook. Lợi ích engagement của bản thích ứng ở lab này chủ yếu đến từ `mock_rich_output` (không đo bằng 4 chỉ số hiện tại) và `tarpit_delay` (không tăng chỉ số).
+- **Latency (nguyên nhân ~46 ms đã khắc phục):** `human_typing` client p50 6,9 / p95 9,5 ms (static 3,9 / 12,0), chênh ~3 ms đúng bằng RTT sidecar (p50 3,34 / p95 3,74 / p99 4,05 ms; hook `queue_ms` p50 0,03; `orig_ms` p50 1,08). Với chạy trước (không NODELAY) là 49,7 ms; nên nguyên nhân gần như chắc chắn là Nagle/delayed ACK. Chưa tách được ảnh hưởng riêng của NODELAY ở sidecar và ở SSH vì bật cùng lúc.
+- `bot_script` p95 1511 ms = 40 phiên `tarpit_delay` (1,5 s chủ ý), không phải lỗi.
+- Hạn chế: số liệu còn trong phân phối; `early_terminate` chưa được thực thi trong run này nên 4 chỉ số không đo được lợi ích lọc recon.
