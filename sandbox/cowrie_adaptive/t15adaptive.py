@@ -9,6 +9,8 @@ Install: copy to ``<cowrie>/src/cowrie/output/t15adaptive.py`` and add to ``etc/
     sidecar_port = 7070
     timeout_ms = 50
     tarpit_delay_sec = 1.5
+    tcp_nodelay = true      # TCP_NODELAY on the sidecar socket and on the SSH client socket (default true)
+    timing_log = true       # also write a t15.timing event per command (latency investigation)
 
 Cowrie imports ``cowrie.output.<name>`` for every enabled ``[output_<name>]`` section. On start this
 plugin wraps ``HoneyPotBaseProtocol.lineReceived``: for each line typed at the interactive shell it
@@ -72,6 +74,11 @@ class _SidecarProtocol(LineOnlyReceiver):
 
     def connectionMade(self) -> None:
         self.owner.proto = self
+        if self.owner.nodelay:
+            try:
+                self.transport.setTcpNoDelay(True)
+            except Exception:
+                pass
 
     def lineReceived(self, line: bytes) -> None:
         try:
@@ -95,8 +102,9 @@ class _SidecarProtocol(LineOnlyReceiver):
 class SidecarClient:
     """One persistent, non-blocking TCP connection; reconnects lazily (at most once a second)."""
 
-    def __init__(self, host: str, port: int) -> None:
+    def __init__(self, host: str, port: int, nodelay: bool = True) -> None:
         self.host, self.port = host, port
+        self.nodelay = nodelay
         self.proto: _SidecarProtocol | None = None
         self.pending: dict[int, defer.Deferred] = {}
         self._next_id = 0
@@ -153,11 +161,13 @@ class Output(cowrie.core.output.Output):
         self.port = CowrieConfig.getint(sec, "sidecar_port", fallback=7070)
         self.timeout = CowrieConfig.getint(sec, "timeout_ms", fallback=50) / 1000.0
         self.tarpit = CowrieConfig.getfloat(sec, "tarpit_delay_sec", fallback=1.5)
+        self.nodelay = CowrieConfig.getboolean(sec, "tcp_nodelay", fallback=True)
+        self.timing = CowrieConfig.getboolean(sec, "timing_log", fallback=True)
         self.buffers: dict[str, list[dict[str, Any]]] = {}
         if ipaddress.ip_address(self.host) not in LAB_NET:
             self._log.error("t15adaptive: sidecar_host {h} is outside {n}; hook disabled", h=self.host, n=LAB_NET)
             return
-        self.client = SidecarClient(self.host, self.port)
+        self.client = SidecarClient(self.host, self.port, self.nodelay)
         self.client._connect()
         _install(self)
         self._log.info("t15adaptive: hook active, sidecar {h}:{p}, timeout {t}s", h=self.host, p=self.port, t=self.timeout)
@@ -200,7 +210,10 @@ def _install(hook: Output) -> None:
         if not text.strip():
             return _ORIG(self, line)
         queue = self.__dict__.setdefault("_t15_queue", deque())
-        queue.append((line, text))
+        if _HOOK.nodelay and not self.__dict__.get("_t15_nodelay_done"):
+            self._t15_nodelay_done = True
+            self._t15_nodelay_ok = _ssh_nodelay(self)
+        queue.append((line, text, time.perf_counter()))
         if not self.__dict__.get("_t15_busy"):
             _next(self)
 
@@ -216,6 +229,15 @@ def _uninstall() -> None:
     _ORIG = _HOOK = None
 
 
+def _ssh_nodelay(proto: Any) -> bool:
+    """TCP_NODELAY on the attacker-facing SSH socket (Twisted leaves Nagle on by default)."""
+    try:
+        proto.terminal.transport.session.conn.transport.transport.setTcpNoDelay(True)
+        return True
+    except Exception:
+        return False
+
+
 def _at_shell_prompt(proto: Any) -> bool:
     from cowrie.shell.honeypot import HoneyPotShell
 
@@ -229,7 +251,7 @@ def _next(proto: Any) -> None:
         proto._t15_busy = False
         return
     proto._t15_busy = True
-    line, text = queue.popleft()
+    line, text, t_in = queue.popleft()
     hook = _HOOK
     if hook is None:
         _ORIG(proto, line)
@@ -242,26 +264,28 @@ def _next(proto: Any) -> None:
     }
     events = list(hook.buffers.get(sid, [])) + [synthetic]
     t0 = time.perf_counter()
+    t_queue = (t0 - t_in) * 1000.0  # time spent in the hook before the sidecar request left
     d = hook.client.ask(sid, events, hook.timeout)
 
     def got(msg: dict[str, Any]) -> None:
         rtt = (time.perf_counter() - t0) * 1000.0
         if not msg.get("ok"):
-            return _act(proto, line, text, "static_default", None, rtt, f"sidecar_error:{msg.get('error', '')[:60]}")
+            return _act(proto, line, text, "static_default", None, rtt, f"sidecar_error:{msg.get('error', '')[:60]}", t_in, t_queue)
         dec = msg["decision"]
         action = dec.get("action") if dec.get("action") in ACTIONS else "static_default"
-        _act(proto, line, text, action, dec, rtt, "" if action == dec.get("action") else "unknown_action")
+        _act(proto, line, text, action, dec, rtt, "" if action == dec.get("action") else "unknown_action", t_in, t_queue)
 
     def failed(f: Any) -> None:
         rtt = (time.perf_counter() - t0) * 1000.0
         if isinstance(f.value, defer.TimeoutError):
             hook.client.reset()
-        _act(proto, line, text, "static_default", None, rtt, type(f.value).__name__)
+        _act(proto, line, text, "static_default", None, rtt, type(f.value).__name__, t_in, t_queue)
 
     d.addCallbacks(got, failed)
 
 
-def _act(proto: Any, line: bytes, text: str, action: str, dec: dict[str, Any] | None, rtt_ms: float, failopen: str) -> None:
+def _act(proto: Any, line: bytes, text: str, action: str, dec: dict[str, Any] | None, rtt_ms: float, failopen: str,
+         t_in: float = 0.0, t_queue_ms: float = 0.0) -> None:
     hook = _HOOK
     applied = action
     if proto._process_ended or proto.terminal is None or proto.terminal.transport is None:
@@ -275,15 +299,28 @@ def _act(proto: Any, line: bytes, text: str, action: str, dec: dict[str, Any] | 
         "t15.decision", "T15 decision: %(action)s",
         action=action, applied=applied, failopen=failopen, rtt_ms=round(rtt_ms, 3),
         predicted_label=(dec or {}).get("predicted_label"), confidence=(dec or {}).get("confidence"),
-        engine_ms=(dec or {}).get("total_e2e_ms"), policy_name=(dec or {}).get("policy_name"),
+        engine_ms=(dec or {}).get("total_e2e_ms"), guard=(dec or {}).get("guard"), policy_name=(dec or {}).get("policy_name"),
         tarpit_delay_sec=hook.tarpit if applied == "tarpit_delay" else 0.0, command=text,
     )
 
+    t_act = time.perf_counter()
+
+    def timing(orig_ms: float) -> None:
+        if hook.timing:
+            proto.events.dispatch(
+                "t15.timing", "T15 timing: %(command)s", command=text, applied=applied,
+                queue_ms=round(t_queue_ms, 3), sidecar_rtt_ms=round(rtt_ms, 3), orig_ms=round(orig_ms, 3),
+                hook_total_ms=round((time.perf_counter() - t_in) * 1000.0, 3),
+                nodelay_ssh=bool(proto.__dict__.get("_t15_nodelay_ok")),
+            )
+
     def run_original() -> None:
+        t1 = time.perf_counter()
         try:
             if not proto._process_ended and proto.terminal is not None and proto.terminal.transport is not None:
                 _ORIG(proto, line)
         finally:
+            timing((time.perf_counter() - t1) * 1000.0)
             _next(proto)
 
     if applied == "early_terminate":
@@ -297,6 +334,7 @@ def _act(proto: Any, line: bytes, text: str, action: str, dec: dict[str, Any] | 
         proto.events.dispatch("cowrie.command.input", "CMD: %(input)s", input=text)
         proto.terminal.write(mock.encode())
         proto.cmdstack[-1].showPrompt()
+        timing((time.perf_counter() - t_act) * 1000.0)
         _next(proto)
     else:
         run_original()

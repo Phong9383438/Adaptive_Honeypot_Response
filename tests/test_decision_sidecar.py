@@ -40,3 +40,21 @@ def test_refuses_non_lab_bind():
         sc.main(["--host", "0.0.0.0"])
     with pytest.raises(Exception):
         sc.main(["--host", "192.168.1.22"])
+
+
+def _req(n_cmds, cmd="uname -a"):
+    ev = _events(n_cmds)
+    for e in ev:
+        if e["eventid"] == "cowrie.command.input":
+            e["input"] = cmd
+    return json.dumps({"id": 1, "session": "s1", "events": ev}).encode()
+
+
+def test_early_terminate_guard_needs_min_commands(engine):
+    """A recon-looking prefix of 1-2 commands must not be cut; from the 3rd command it may be."""
+    raw1 = _req(1)
+    assert sc.handle_request(engine, raw1, min_terminate_commands=0)["decision"]["action"] == "early_terminate"
+    guarded = sc.handle_request(engine, raw1)["decision"]
+    assert guarded["action"] == "static_default" and guarded["guard"].startswith("min_commands")
+    assert sc.handle_request(engine, _req(2))["decision"]["action"] == "static_default"
+    assert sc.handle_request(engine, _req(3), min_terminate_commands=3)["decision"].get("guard") is None

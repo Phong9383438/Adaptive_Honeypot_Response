@@ -38,3 +38,7 @@ Bản cấu hình cũ: `/root/cowrie.cfg.s2.bak` trong VM.
 4. `generator --ssh --per-scenario 40 --seed 42 --time-scale 0.2 --out data\raw\lab_labeled\run02_adaptive`, rồi lấy `cowrie.json` và `--join` như `run01_static`.
 
 **Model:** sidecar in `model mode`. Với model `_dev` (`DEV_SMOKE_ONLY_DO_NOT_REPORT_AS_FINAL`) số liệu chỉ để kiểm chứng pipeline, không báo cáo. Trên prefix 1-2 lệnh của `run01_static`, `rule` + `_dev` dự đoán `recon_scan` và chọn `early_terminate`, nên phiên bị cắt sau lệnh đầu.
+
+## Cập nhật 2026-12-25 (sau `run02_adaptive` chính thức đầu tiên)
+- **Guard `early_terminate`:** sidecar chỉ cho `early_terminate` khi phiên đã có >= 3 lệnh (`--min-terminate-commands`, mặc định 3; tính cả lệnh hiện tại). Ít hơn thì hạ xuống `static_default` và gắn `guard` vào quyết định (ghi trong `t15.decision`). Lý do: lần chạy đầu với model chính thức cắt nhầm 80 phiên `malware_download`/`bot_script` ở lệnh đầu vì ở 1-2 lệnh chúng giống `recon_scan`.
+- **Điều tra latency ~46 ms phía client (human_typing):** hook ghi thêm sự kiện `t15.timing` mỗi lệnh (`queue_ms`, `sidecar_rtt_ms`, `orig_ms`, `hook_total_ms`, `nodelay_ssh`) và bật `TCP_NODELAY` ở socket tới sidecar và socket SSH của kẻ tấn công (`tcp_nodelay`, `timing_log`, mặc định bật). Twisted mặc định để Nagle bật. Phải cài lại `t15adaptive.py` sau khi restore `s3-adaptive-hook` (snapshot chứa bản cũ).

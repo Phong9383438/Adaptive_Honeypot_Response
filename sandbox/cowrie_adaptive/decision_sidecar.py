@@ -25,14 +25,19 @@ from src.m5_sandbox_eval.cowrie_bridge.decision_engine import DecisionEngine
 from src.m5_sandbox_eval.lab_traffic_gen.safety import ensure_in_lab
 
 DEFAULT_PORT = 7070
+MIN_TERMINATE_COMMANDS = 3  # early_terminate is only allowed once the session has shown this many commands
 SLIM_KEYS = ("action", "action_scope", "predicted_label", "confidence", "parse_ms",
              "classifier_ms", "policy_ms", "total_e2e_ms", "policy_name", "model_mode")
 
 
-def handle_request(engine: DecisionEngine, raw: bytes, force_action: str | None = None) -> dict[str, Any]:
+def handle_request(engine: DecisionEngine, raw: bytes, force_action: str | None = None,
+                   min_terminate_commands: int = MIN_TERMINATE_COMMANDS) -> dict[str, Any]:
     """Pure function (testable): one request line -> one response dict. Never raises.
 
     ``force_action`` is for hook smoke tests only (overrides the policy's action).
+    ``min_terminate_commands``: with fewer commands seen (including the current one) an
+    ``early_terminate`` decision is downgraded to ``static_default``: after 1-2 commands recon, bot and
+    malware sessions look alike, and cutting them would lose the sessions worth watching.
     """
     req_id = None
     try:
@@ -40,6 +45,9 @@ def handle_request(engine: DecisionEngine, raw: bytes, force_action: str | None 
         req_id = req.get("id")
         decision = engine.decide_from_events(str(req["session"]), list(req["events"]))
         slim = {k: decision[k] for k in SLIM_KEYS if k in decision}
+        n_cmds = sum(1 for e in req["events"] if e.get("eventid") == "cowrie.command.input")
+        if slim.get("action") == "early_terminate" and n_cmds < min_terminate_commands:
+            slim["action"], slim["guard"] = "static_default", f"min_commands<{min_terminate_commands}"
         if force_action:
             slim["action"] = force_action
         return {"id": req_id, "ok": True, "decision": slim}
@@ -47,10 +55,10 @@ def handle_request(engine: DecisionEngine, raw: bytes, force_action: str | None 
         return {"id": req_id, "ok": False, "error": f"{type(exc).__name__}: {exc}"}
 
 
-async def _serve_client(engine: DecisionEngine, force_action: str | None, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+async def _serve_client(engine: DecisionEngine, force_action: str | None, min_cmds: int, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
     try:
         while line := await reader.readline():
-            resp = handle_request(engine, line, force_action)
+            resp = handle_request(engine, line, force_action, min_cmds)
             writer.write((json.dumps(resp, separators=(",", ":")) + "\n").encode())
             await writer.drain()
     except (ConnectionError, asyncio.IncompleteReadError):
@@ -59,9 +67,10 @@ async def _serve_client(engine: DecisionEngine, force_action: str | None, reader
         writer.close()
 
 
-async def serve(engine: DecisionEngine, host: str, port: int, force_action: str | None = None) -> None:
+async def serve(engine: DecisionEngine, host: str, port: int, force_action: str | None = None,
+                min_cmds: int = MIN_TERMINATE_COMMANDS) -> None:
     server = await asyncio.start_server(
-        lambda r, w: _serve_client(engine, force_action, r, w), host, port, limit=1 << 22
+        lambda r, w: _serve_client(engine, force_action, min_cmds, r, w), host, port, limit=1 << 22
     )
     print(f"decision sidecar ({engine.policy.name if hasattr(engine.policy, 'name') else 'policy'}) "
           f"listening on {host}:{port}", flush=True)
@@ -88,6 +97,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--host", default=None, help="Bind IP (default: 192.168.56.1, must be in lab.network_cidr).")
     p.add_argument("--port", type=int, default=DEFAULT_PORT)
     p.add_argument("--model", default=None)
+    p.add_argument("--min-terminate-commands", type=int, default=MIN_TERMINATE_COMMANDS,
+                   help="early_terminate only after this many commands in the session (default 3).")
     p.add_argument("--force-action", default=None,
                    choices=["static_default", "tarpit_delay", "mock_rich_output", "early_terminate"],
                    help="SMOKE TESTS ONLY: override every decision. Never use for a measured run.")
@@ -100,7 +111,7 @@ def main(argv: list[str] | None = None) -> None:
         print(f"WARNING: --force-action {args.force_action}: smoke test only", flush=True)
     print(f"model mode: {engine.bundle.metadata.get('mode', 'UNKNOWN')}", flush=True)
     try:
-        asyncio.run(serve(engine, host, args.port, args.force_action))
+        asyncio.run(serve(engine, host, args.port, args.force_action, args.min_terminate_commands))
     except KeyboardInterrupt:
         sys.exit(0)
 
