@@ -74,7 +74,7 @@ Chi tiết từng mục xem [`CHECKLIST.md`](CHECKLIST.md).
 ## Quy trình mỗi đợt thực nghiệm
 
 1. Restore **`s2-lab-clean-isolated`**.
-2. Trên host: mở máy chủ payload giả **chỉ gắn vào IP host-only**:
+2. (Tùy chọn) máy chủ payload trên host, **chỉ gắn vào IP host-only**: Cowrie mặc định chặn `wget` tới IP riêng nên không cần cho kết quả (xem `sandbox/cowrie_static/README.md` mục 4):
    `python -m http.server 8000 --bind 192.168.56.1 --directory sandbox\cowrie_static\payload`
 3. Chạy `python -m src.m5_sandbox_eval.lab_traffic_gen.generator --ssh` (xem README M5).
 4. Copy `var/log/cowrie/cowrie.json` ra host (`scp -P 22 labadmin@192.168.56.10:...`), chạy `--join` để gán nhãn.

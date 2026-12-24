@@ -58,3 +58,10 @@ Kiểm tra bổ sung bằng tay (nên làm một lần):
 - `50-cloud-init.yaml` chỉ còn `ens33` (`dhcp4: false`); `99-temp-nat.yaml` đã xóa (bản sao lưu `/root/50-cloud-init.yaml.bak` trong VM).
 - Snapshot `s2-lab-clean-isolated` chụp khi VM đang chạy, Cowrie đang chạy (không tự khởi động sau khi bật VM tắt máy: nếu restore bản tắt máy thì phải `cowrie start`).
 - Ping `192.168.56.10` từ thiết bị khác trong LAN thật: không thông. `ip neigh` trong VM chỉ có `192.168.56.1`.
+
+## G. Phát hiện từ smoke test (2026-12-24, `--per-scenario 2 --time-scale 0 --seed 1`)
+- 10 phiên SSH thật, 10 phiên Cowrie được gán nhãn, 0 phiên không khớp, không có mismatch đăng nhập (brute-force thất bại thật).
+- **`malware_download` không tải được payload:** Cowrie `d203e8e5` chặn cứng địa chỉ riêng cho `wget`/`curl` (`BLOCKED_IPS` trong `core/network.py`), log `file_download.failed: address not allowed`, máy chủ HTTP trên host không nhận request. **Quyết định: giữ nguyên Cowrie mặc định, không vá**; áp dụng như nhau cho static và adaptive. Chi tiết ở `sandbox/cowrie_static/README.md` mục 4.
+- Tác động lên số liệu: `analyst_utility.session_iocs` vẫn tính IoC URL từ văn bản lệnh (regex `URL_RE`) nên `unique_iocs` mất tối đa 1 IoC `sha256` (hash của `dummy.sh`, hằng số) và sự kiện `file_download` thành công; `cowrie_parser` vẫn gán gợi ý `malware_delivery` nhờ `PAYLOAD_CMD_PATTERN` (`wget`, `chmod +x`).
+- Máy chủ HTTP payload (`http.server 8000`) không còn bắt buộc cho mỗi đợt.
+- Smoke test làm bẩn log: **restore `s2-lab-clean-isolated` trước đợt chính**.
