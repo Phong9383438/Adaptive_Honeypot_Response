@@ -44,9 +44,9 @@
   "adaptive": {
     "session_engagement": {
       "n_watch_sessions": 80,
-      "mean_duration_sec": 1.074,
-      "mean_valid_commands": 1.0,
-      "total_valid_commands_all": 160
+      "mean_duration_sec": 4.241,
+      "mean_valid_commands": 4.263,
+      "total_valid_commands_all": 421
     },
     "unique_iocs": {
       "unique_total": 286,
@@ -54,7 +54,7 @@
         "credential": 282,
         "command": 4
       },
-      "mean_per_session": 2.335
+      "mean_per_session": 2.69
     },
     "mitre_coverage": {
       "distinct_techniques": 7,
@@ -67,27 +67,27 @@
         "T1083",
         "T1110.001"
       ],
-      "mean_per_session": 1.42
+      "mean_per_session": 1.9
     },
     "manual_review_workload": {
       "n_sessions": 200,
-      "auto_filtered": 160,
-      "needs_manual_review": 40,
-      "review_ratio": 0.2,
-      "wrongly_filtered_watch_sessions": 80,
+      "auto_filtered": 124,
+      "needs_manual_review": 76,
+      "review_ratio": 0.38,
+      "wrongly_filtered_watch_sessions": 44,
       "decisions_available": true
     }
   },
   "comparison": {
     "mean_duration_sec": {
       "static": 4.567,
-      "adaptive": 1.074,
-      "delta": -3.493
+      "adaptive": 4.241,
+      "delta": -0.326
     },
     "mean_valid_commands": {
       "static": 6.112,
-      "adaptive": 1.0,
-      "delta": -5.112
+      "adaptive": 4.263,
+      "delta": -1.849
     },
     "unique_iocs": {
       "static": 292,
@@ -101,8 +101,8 @@
     },
     "sessions_needing_review": {
       "static": 200,
-      "adaptive": 40,
-      "delta": -160
+      "adaptive": 76,
+      "delta": -124
     }
   },
   "note": "Two separate runs compared."

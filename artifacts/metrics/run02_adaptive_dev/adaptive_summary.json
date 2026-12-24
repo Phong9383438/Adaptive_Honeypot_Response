@@ -1,0 +1,28 @@
+{
+  "run": "run02_adaptive",
+  "condition": "adaptive (rule policy, _dev model: NOT reportable)",
+  "n_sessions": 200,
+  "seed": 42,
+  "time_scale": 0.2,
+  "per_scenario": 40,
+  "decisions": {
+    "n": 160,
+    "early_terminate": 160,
+    "failopen": 0,
+    "predicted_label": "recon_scan x160"
+  },
+  "hook_overhead_ms": {
+    "sidecar_rtt_p50": 3.11,
+    "p95": 3.51,
+    "p99": 3.786,
+    "engine_p50": 1.828,
+    "engine_p95": 2.0622
+  },
+  "static_first_command_ssh_ms": {
+    "n": 160,
+    "median": 3.65,
+    "p95": 10.23,
+    "p99": 12.39
+  },
+  "note": "Client-side SSH response time is None for every adaptive command: early_terminate closes the session instead of returning a prompt, so ssh_latency_ms.json is empty and latency_benchmark --e2e-adaptive cannot run. Hook overhead is taken from t15.decision events."
+}

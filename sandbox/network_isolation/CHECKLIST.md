@@ -44,7 +44,8 @@ Kiểm tra bổ sung bằng tay (nên làm một lần):
 | Đợt | Điều kiện (static/adaptive) | Restore snapshot lúc | Seed | Ghi chú |
 |---|---|---|---|---|
 | `run01_static` | static, 40 phiên/kịch bản (200 phiên), `--time-scale 0.2` | 2026-12-24 ~17:58 UTC (restore `s2`) | 42 | 200/200 phiên khớp nhãn, 0 không khớp, 0 mismatch đăng nhập; `malware_download` có `file_download.failed` (mục G). Dữ liệu: `data/raw/lab_labeled/run01_static/` (gitignore) |
-| `run02_adaptive` | adaptive (hook `t15adaptive` + sidecar `rule`, model `_dev`), 200 phiên, `--time-scale 0.2` | 2026-12-24 ~18:44 UTC (snapshot `s3-adaptive-hook`, Cowrie dọn log + restart) | 42 | 200/200 khớp nhãn, 0 mismatch; 160 quyết định, **100% `early_terminate`** (dự đoán `recon_scan`), 0 fail-open. Dữ liệu: `data/raw/lab_labeled/run02_adaptive/` (gitignore) |
+| `run02_adaptive_dev` | adaptive (hook `t15adaptive` + sidecar `rule`, model `_dev`; thư mục cũ `run02_adaptive`), 200 phiên, `--time-scale 0.2` | 2026-12-24 ~18:44 UTC (snapshot `s3-adaptive-hook`, Cowrie dọn log + restart) | 42 | 200/200 khớp nhãn, 0 mismatch; 160 quyết định, **100% `early_terminate`** (dự đoán `recon_scan`), 0 fail-open. Dữ liệu: `data/raw/lab_labeled/run02_adaptive_dev/` (gitignore) |
+| `run02_adaptive` | adaptive (hook + sidecar `rule`, **model chính thức** LR balanced), 200 phiên, `--time-scale 0.2` | 2026-12-24 ~22:13 UTC (restore `s3-adaptive-hook`, Cowrie dọn log + restart) | 42 | 200/200 khớp nhãn, 0 mismatch; 421 quyết định, 0 fail-open. Dữ liệu: `data/raw/lab_labeled/run02_adaptive/` (gitignore) |
 | | | | | |
 
 ## E. Ghi chú lệch so với tài liệu (Cowrie `d203e8e5`)
@@ -74,7 +75,7 @@ Kiểm tra bổ sung bằng tay (nên làm một lần):
 - Analyst Utility trên 200 phiên bản tĩnh: thời lượng TB 4,57 s; lệnh hợp lệ TB 6,11; `unique_iocs` 292; MITRE 11 kỹ thuật; replay offline cho `sessions_needing_review` 200 -> 134 (chỉ chỉ số này khác khi cùng một log; 3 chỉ số kia cần 2 lần chạy thật, xem `analyst_utility.py`).
 
 ## I. So sánh `run01_static` vs `run02_adaptive` (model `_dev`: KHÔNG báo cáo; chỉ kiểm chứng pipeline)
-Số liệu ở `artifacts/metrics/run02_adaptive/` (`analyst_utility.json`, `adaptive_summary.json`).
+Số liệu ở `artifacts/metrics/run02_adaptive_dev/`.
 
 | Chỉ số (200 phiên mỗi bên) | static | adaptive | delta |
 |---|---|---|---|
@@ -88,3 +89,20 @@ Số liệu ở `artifacts/metrics/run02_adaptive/` (`analyst_utility.json`, `ad
 - Latency SSH phía client của bản adaptive **không đo được** (`ms = None`: phiên bị đóng thay vì trả prompt), nên `latency_benchmark --e2e-adaptive` không chạy; dùng `t15.decision` thay thế.
 - Ý nghĩa: cắt phiên sớm làm cả 5 loại phiên trông giống nhau về mặt "đã bị lọc" nên chỉ số engagement/IoC giảm; không kết luận gì về chính sách thật cho đến khi có model chính thức.
 - Nhắc: bật lại rule Block `python.exe` (Python 3.14, Public) đã tắt để mở cổng 7070.
+
+## J. `run02_adaptive` chính thức (model `best_classifier.joblib`, `rule`) vs `run01_static`
+Số liệu ở `artifacts/metrics/run02_adaptive/` (`analyst_utility.json`, `adaptive_summary.json`). Model huấn luyện trên lab `run01_static` + Honey for the Agent, nên đánh giá trên cùng kịch bản lab là **trong phân phối** (xem hạn chế ở tracker).
+
+| Chỉ số (200 phiên mỗi bên) | static | adaptive | delta |
+|---|---|---|---|
+| Thời lượng phiên TB (s) | 4,567 | 4,241 | -0,326 |
+| Lệnh hợp lệ TB / phiên | 6,112 | 4,263 | -1,849 |
+| IoC duy nhất | 292 | 286 | -6 (mất IoC loại `url`) |
+| Kỹ thuật MITRE khác nhau | 11 | 7 | -4 |
+| Phiên cần analyst xem lại | 200 | 76 | -124 (44 phiên đáng xem bị lọc nhầm) |
+
+- Quyết định theo kịch bản: `recon_scan` 40/40 -> `early_terminate` (đúng); `malware_download` 40/40 và `bot_script` 40/40 bị dự đoán `recon_scan` ở **lệnh đầu** nên bị `early_terminate` (sai: malware cần `static_default` để bắt payload); `human_typing` chủ yếu `human_interactive` -> `mock_rich_output`/`static_default`, 4 phiên bị cắt nhầm. `brute_force` không có shell nên hook không chạy.
+- Nguyên nhân: model huấn luyện trên phiên đầy đủ, nhưng hook quyết định ngay lệnh đầu (1 lệnh trông giống `recon_scan`). Cần chính sách không cắt khi mới thấy 1-2 lệnh (ví dụ chỉ `early_terminate` từ lệnh thứ 3 hoặc khi chưa có tín hiệu bot/malware).
+- Chi phí hook: RTT sidecar p50 3,28 / p95 3,85 / p99 4,92 ms; suy luận p50 1,99 ms.
+- Latency SSH phía client của bản adaptive chỉ đo được ở `human_typing` (n=261): median 49,7 / p95 57,6 ms, so với static cùng kịch bản median 3,9 / p95 12,0 ms. Chênh ~46 ms **chưa giải thích được** (RTT sidecar chỉ ~3 ms, khoảng cách quyết định -> thực thi lệnh <0,5 ms); nghi ngờ Nagle/delayed ACK ở đường ghi bị trì hoãn. Chưa được báo cáo là chi phí của hook cho đến khi tìm ra nguyên nhân.
+- Dữ liệu `run02_adaptive_dev` (model `_dev`) giữ lại làm đối chứng pipeline.
