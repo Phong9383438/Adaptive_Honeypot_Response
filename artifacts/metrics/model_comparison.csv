@@ -1,0 +1,7 @@
+model,class_weighting,val_macro_f1,test_macro_f1,test_weighted_f1,test_accuracy,train_time_sec,n_features
+logistic_regression,unweighted,1.0,1.0,1.0,1.0,0.0252,227
+random_forest,unweighted,1.0,1.0,1.0,1.0,0.2332,227
+xgboost,unweighted,1.0,1.0,1.0,1.0,0.4962,227
+random_forest,balanced,1.0,1.0,1.0,1.0,0.2419,227
+xgboost,balanced,1.0,1.0,1.0,1.0,0.2152,227
+logistic_regression,balanced,1.0,0.983374,0.988849,0.988372,0.032,227

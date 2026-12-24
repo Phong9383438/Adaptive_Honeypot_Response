@@ -588,6 +588,11 @@ def _build_cli() -> argparse.ArgumentParser:
     parser.add_argument("--source", default="cowrie_public", help="Value for source_dataset.")
     parser.add_argument("--fixed-label", default=None, help="Class name/ID for all sessions.")
     parser.add_argument(
+        "--session-labels",
+        default=None,
+        help="JSON {cowrie_session_id: class} (e.g. the lab generator's --join output).",
+    )
+    parser.add_argument(
         "--auto-label",
         action="store_true",
         help="Fill missing label_id with the rule hint. Only for quick exploration, "
@@ -598,11 +603,17 @@ def _build_cli() -> argparse.ArgumentParser:
 
 if __name__ == "__main__":
     args = _build_cli().parse_args()
+    labels_map = None
+    if args.session_labels:
+        import json as _json
+
+        labels_map = _json.loads(Path(args.session_labels).read_text(encoding="utf-8"))
     result_df = parse_sessions(
         args.input,
         args.output,
         source_dataset=args.source,
         fixed_label=args.fixed_label,
+        session_labels=labels_map,
         use_rule_hint_as_label=args.auto_label,
     )
     print(

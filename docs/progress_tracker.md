@@ -11,11 +11,11 @@ Tài liệu này dùng để theo dõi tiến độ từng **Module (M1 → M5)*
 
 ### Module 1: `src/m1_data_pipeline/` (SP1a – Thu thập, Parser & Bảng phiên Parquet)
 - [x] **[A]** Chốt lược đồ 6 lớp hành vi (`src/common/taxonomy.py`), cấu hình repo nền tảng (`pyproject.toml`, `.gitattributes`, đã khởi tạo GitHub `origin/main`) & hoàn thiện `docs/labeling_guide.md`.
-- [x] **[B]** *(Phần code xong ở `4651511`)* Đã viết `honey_agent_loader.py` + unit tests + khung `data/data_cards/honey_agent_card.md`. *(Còn chờ: tải dữ liệu gốc *Honey for the Agent* về `data/raw/honey_for_the_agent/` để xuất `honey_agent.parquet` và điền số liệu thật vào Data Card).*
+- [x] **[B]** *(Phần code xong ở `4651511`)* Đã viết `honey_agent_loader.py` + unit tests + khung `data/data_cards/honey_agent_card.md`. *(Đã tải *Honey for the Agent* (Zenodo, CC-BY-4.0) về `data/raw/honey_for_the_agent/`, `honey_agent_loader` xuất `honey_agent.parquet` (16.199 phiên `llm_agent`, 270 nhóm) và điền Data Card, 2026-12-25.)*
 - [x] **[A]** Viết `anonymizer.py`, `schema.py`, `cowrie_parser.py`: gom log JSON theo `(sensor, session)`, băm IP (`HMAC-SHA256`, salt không nằm trong code), che URL/IP trong lệnh, xuất `.parquet` vào `data/interim/sessions_parquet/`. Đã có unit tests và đã parse thành công 1.4 GB log thật (`518,192` phiên → `cowrie_kaggle.parquet` `24.7 MB`, kèm Data Card `data/data_cards/cowrie_kaggle_card.md`).
 - [ ] **[B]** *(Tùy chọn, đã hạ ưu tiên cho kế hoạch 1 tuần)* `dionaea_parser.py`.
 - [ ] **[B]** Chạy `notebooks/01_eda_and_imbalance.ipynb` *(đã có khung notebook ở `4651511`)* trên dữ liệu thật để xuất biểu đồ vào `artifacts/figures/`: phân bố lớp, độ dài phiên, lệnh phổ biến, bảng mất cân bằng lớp.
-- [x] **[A]** `splitter.py` (`group_split`, `split_report`, `save_splits`) đã viết sẵn, chia theo `src_ip_hash` (`StratifiedGroupKFold`). **[B]** *(Chờ dữ liệu thật)* chạy trên dữ liệu thật, kiểm tra lớp hiếm (`llm_agent`) có mặt ở val/test, lưu `data/splits/splits.json`.
+- [x] **[A]** `splitter.py` (`group_split`, `split_report`, `save_splits`) đã viết sẵn, chia theo `src_ip_hash` (`StratifiedGroupKFold`). **[B]** *(Đã chạy 2026-12-25 trên `train_labeled.parquet` = lab `run01_static` + `llm_agent` giới hạn 400 phiên; `data/splits/splits.json` lưu, 0 trùng nhóm.)*
 
 ### Module 2: `src/m2_feature_engineering/` (SP1b – Trích xuất đặc trưng)
 - [x] **[A]** `command_tfidf.py`: tách lệnh ghép (`;`, `&&`, `||`, `|`), chuẩn hóa tên lệnh và trích n-gram TF-IDF.
@@ -25,7 +25,7 @@ Tài liệu này dùng để theo dõi tiến độ từng **Module (M1 → M5)*
 
 ### Module 3: `src/m3_behavior_classifier/` (SP2 – Mô hình phân loại hành vi)
 - [x] **[A]** Xây dựng `baselines.py`, `evaluate_classifier.py`, `train_pipeline.py`: huấn luyện LR, RF, XGBoost với đối chứng Ablation (`unweighted` vs `balanced`), `random_seed: 42`, chia tập theo `src_ip_hash` và đóng gói `ClassifierBundle` (`predict_single` đo `inference_ms`).
-- [x] **[A]** Xuất tự động `macro-F1`, F1 từng lớp, ma trận nhầm lẫn, top feature importance và danh sách mẫu nhầm vào `artifacts/metrics/` *(đã chạy kiểm chứng `--dev-smoke`; chờ ghép thêm dữ liệu nhãn thật của B & C để chốt bảng chính thức)*.
+- [x] **[A]** Xuất tự động `macro-F1`, F1 từng lớp, ma trận nhầm lẫn, top feature importance và danh sách mẫu nhầm vào `artifacts/metrics/` *(**Đã chạy chính thức 2026-12-25** (6 lớp, 600 phiên; lab 200 + `llm_agent` 400): best LR balanced, test macro-F1 = 0,983 (val 1,0); các mô hình khác 1,0. Test chỉ 86 phiên (6 phiên/lớp lab) và lab là kịch bản tự sinh nên điểm bão hòa, chỉ báo cáo kèm hạn chế này. `artifacts/models/best_classifier.joblib` (gitignore).)*.
 - [x] **[B]** *(Phần code xong ở `4651511`)* Đã viết `imbalance_ablation.py` (4 chiến lược: `unweighted`, `class_weighted`, `random_oversample`, `sparse_smote` chỉ trên `train`) + unit tests. *(Còn chờ: chạy trên dữ liệu nhãn thật để xuất `imbalance_ablation.{csv,json}` chính thức).*
 - [x] **[B]** *(Phần notebook xong ở `4651511`)* Đã tạo `notebooks/03_error_analysis.ipynb`. *(Còn chờ: chạy phân tích lỗi trên kết quả mô hình chính thức).*
 - [ ] **[B]** *(Đã cắt giảm cho kế hoạch nước rút 1 tuần)* Không bắt buộc thử LSTM / Transformer; tập trung chốt kết quả LR, RF, XGBoost.

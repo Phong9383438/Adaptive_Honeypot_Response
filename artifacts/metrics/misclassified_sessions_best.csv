@@ -1,0 +1,2 @@
+session_id,true_label_id,true_label,pred_label_id,pred_label,pred_confidence,command_count,duration_sec,login_failed_count,sample_commands
+honey_for_the_agent:prompt_6/30/real_ssh/qwen2.5_1.5b/session30,5,llm_agent,2,malware_delivery,0.60218,2,2.645144,0,sudo apt update || sudo apt update

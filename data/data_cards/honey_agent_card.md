@@ -17,7 +17,7 @@
 | **Tổng số phiên (`sessions`)** | `16,199` (trong đó `16,199` phiên ground-truth lớp `5` – `llm_agent`) |
 | **Số nhóm nguồn duy nhất (`src_ip_hash`)** | `270` |
 | **Số file/dòng JSON hỏng bỏ qua** | `0` |
-| **Dung lượng lưu trữ** | `1156.03 MB` JSON thô -> `6.13 MB` Apache Parquet (**giảm `188.49x`**) |
+| **Dung lượng lưu trữ** | `1156.03 MB` JSON thô -> `6.06 MB` Apache Parquet (**giảm `190.74x`**) |
 | **Số lệnh (tổng / trung bình / trung vị)** | `340,376` lệnh · TB `21.01` · TV `20.0` (`5` phiên 0 lệnh) |
 | **Tỉ lệ lệnh gặp lỗi shell / trung vị thời lượng** | `18.13%` · `62.42s` |
 | **IoC tải tệp duy nhất** | `0` URL · `0` SHA-256 |
