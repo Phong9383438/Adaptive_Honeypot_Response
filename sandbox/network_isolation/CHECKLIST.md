@@ -66,3 +66,8 @@ Kiểm tra bổ sung bằng tay (nên làm một lần):
 - Tác động lên số liệu: `analyst_utility.session_iocs` vẫn tính IoC URL từ văn bản lệnh (regex `URL_RE`) nên `unique_iocs` mất tối đa 1 IoC `sha256` (hash của `dummy.sh`, hằng số) và sự kiện `file_download` thành công; `cowrie_parser` vẫn gán gợi ý `malware_delivery` nhờ `PAYLOAD_CMD_PATTERN` (`wget`, `chmod +x`).
 - Máy chủ HTTP payload (`http.server 8000`) không còn bắt buộc cho mỗi đợt.
 - Smoke test làm bẩn log: **restore `s2-lab-clean-isolated` trước đợt chính**.
+
+## H. Baseline bản tĩnh `run01_static` (số liệu ở `artifacts/metrics/run01_static/`)
+- Latency SSH (client, từng lệnh, n=673): median 4,01 ms, p95 11,79 ms, p99 13,48 ms, max 31,9 ms (`baseline_static_summary.json`).
+- Suy luận offline (model `_dev`, KHÔNG báo cáo): `static` p50 1,13 / p95 1,26 / p99 1,37 ms; `rule` p50 1,14 / p95 1,30 / p99 1,50 ms; `bandit` p50 1,22 / p95 1,44 / p99 1,86 ms (n=793 lệnh, `latency_benchmark_dev.json`).
+- Analyst Utility trên 200 phiên bản tĩnh: thời lượng TB 4,57 s; lệnh hợp lệ TB 6,11; `unique_iocs` 292; MITRE 11 kỹ thuật; replay offline cho `sessions_needing_review` 200 -> 134 (chỉ chỉ số này khác khi cùng một log; 3 chỉ số kia cần 2 lần chạy thật, xem `analyst_utility.py`).

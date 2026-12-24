@@ -1,0 +1,16 @@
+{
+  "run": "run01_static",
+  "condition": "static",
+  "n_sessions": 200,
+  "seed": 42,
+  "time_scale": 0.2,
+  "per_scenario": 40,
+  "ssh_command_latency_ms": {
+    "n": 673,
+    "median": 4.013,
+    "p95": 11.788,
+    "p99": 13.483,
+    "max": 31.917
+  },
+  "note": "SSH client-side per-command response time against static Cowrie d203e8e5. analyst_utility offline replay uses the _dev model: only sessions_needing_review differs; not reportable."
+}

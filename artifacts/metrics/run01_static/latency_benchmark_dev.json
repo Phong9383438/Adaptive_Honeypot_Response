@@ -1,0 +1,100 @@
+{
+  "inference": {
+    "static": {
+      "parse_ms": {
+        "n": 793,
+        "mean_ms": 0.1927,
+        "p50_ms": 0.1861,
+        "p95_ms": 0.2475,
+        "p99_ms": 0.2731
+      },
+      "classifier_ms": {
+        "n": 793,
+        "mean_ms": 0.9278,
+        "p50_ms": 0.9374,
+        "p95_ms": 1.0275,
+        "p99_ms": 1.1437
+      },
+      "policy_ms": {
+        "n": 793,
+        "mean_ms": 0.0002,
+        "p50_ms": 0.0002,
+        "p95_ms": 0.0003,
+        "p99_ms": 0.0003
+      },
+      "total_e2e_ms": {
+        "n": 793,
+        "mean_ms": 1.1207,
+        "p50_ms": 1.1336,
+        "p95_ms": 1.2564,
+        "p99_ms": 1.3734
+      }
+    },
+    "rule": {
+      "parse_ms": {
+        "n": 793,
+        "mean_ms": 0.1958,
+        "p50_ms": 0.1856,
+        "p95_ms": 0.2565,
+        "p99_ms": 0.3017
+      },
+      "classifier_ms": {
+        "n": 793,
+        "mean_ms": 0.9494,
+        "p50_ms": 0.9504,
+        "p95_ms": 1.0525,
+        "p99_ms": 1.2262
+      },
+      "policy_ms": {
+        "n": 793,
+        "mean_ms": 0.0005,
+        "p50_ms": 0.0005,
+        "p95_ms": 0.0007,
+        "p99_ms": 0.001
+      },
+      "total_e2e_ms": {
+        "n": 793,
+        "mean_ms": 1.1457,
+        "p50_ms": 1.1441,
+        "p95_ms": 1.301,
+        "p99_ms": 1.5029
+      }
+    },
+    "bandit": {
+      "parse_ms": {
+        "n": 793,
+        "mean_ms": 0.2032,
+        "p50_ms": 0.2011,
+        "p95_ms": 0.2755,
+        "p99_ms": 0.3505
+      },
+      "classifier_ms": {
+        "n": 793,
+        "mean_ms": 0.9754,
+        "p50_ms": 0.9744,
+        "p95_ms": 1.1282,
+        "p99_ms": 1.4067
+      },
+      "policy_ms": {
+        "n": 793,
+        "mean_ms": 0.0445,
+        "p50_ms": 0.0432,
+        "p95_ms": 0.0557,
+        "p99_ms": 0.0696
+      },
+      "total_e2e_ms": {
+        "n": 793,
+        "mean_ms": 1.2231,
+        "p50_ms": 1.2213,
+        "p95_ms": 1.4418,
+        "p99_ms": 1.8641
+      }
+    },
+    "_meta": {
+      "n_sessions": 200,
+      "n_decisions_per_policy": 793,
+      "model_mode": "DEV_SMOKE_ONLY_DO_NOT_REPORT_AS_FINAL"
+    }
+  },
+  "ssh_e2e": "NOT_MEASURED: needs t15-lab VM (static vs adaptive Cowrie)"
+}
