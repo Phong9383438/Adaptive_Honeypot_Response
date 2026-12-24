@@ -1,8 +1,15 @@
 """Loader and normalizer for 'Honey for the Agent' / LLM-honeypot logs (SP1a).
 
-Normalizes verified LLM-agent honeypot logs (Cowrie JSON/JSONL/gz event streams
-or session/trace JSON/JSONL/CSV archives) into the unified 24-column
-SESSION_COLUMNS Parquet schema shared across Module 1 -> Module 5.
+Supports three input formats (auto-detected or explicitly selected):
+  1. `zenodo_turns`   : Zenodo 10.5281/zenodo.20818246 ('Honey for the Agent')
+                        nested-turn JSON arrays:
+                        Turn 0: [[system_prompt, start_iso_ts], [banner, banner_ms]]
+                        Turn k: [[command, cmd_ms], [shell_output, out_ms], ...]
+  2. `cowrie`         : Raw Cowrie JSON/JSONL/GZ event streams (`eventid: cowrie.*`)
+  3. `session_records`: Session/trace dicts in JSON/JSONL/GZ/CSV
+
+Normalizes all formats into the unified 24-column SESSION_COLUMNS Parquet schema
+shared across Module 1 -> Module 5.
 
 Safety & Data Hygiene:
   - Reuses hash_ip() (HMAC-SHA256; salt via T15_IP_SALT or git-ignored .ip_salt)
@@ -11,7 +18,8 @@ Safety & Data Hygiene:
   - Assigns label_id = BehaviorClass.LLM_AGENT ONLY to verified LLM-agent sessions;
     records explicitly tagged as non-LLM (human/bot/scanner) are never forced to
     LLM_AGENT.
-  - Skips and counts corrupted JSON lines in df.attrs["corrupted_lines"].
+  - Ignores macOS metadata (__MACOSX/, .DS_Store) and prompt manifest (inputs.json).
+  - Skips and counts corrupted JSON lines/files in df.attrs["corrupted_lines"].
 """
 
 from __future__ import annotations
@@ -21,7 +29,8 @@ import csv
 import gzip
 import json
 import math
-from datetime import datetime, timezone
+import os
+import re
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -42,6 +51,37 @@ LLM_CLASS_NAME: str = id_to_label(BehaviorClass.LLM_AGENT)
 
 _SUPPORTED_SUFFIXES = {".json", ".jsonl", ".gz", ".csv"}
 _GENERIC_SENSOR_NAMES = {"", "localhost"}
+_IGNORED_FILENAMES = frozenset({"inputs.json", ".ds_store"})
+
+_SHELL_ERROR_MARKERS: tuple[str, ...] = (
+    "command not found",
+    "syntax error",
+    "no such file or directory",
+    "permission denied",
+    "invalid option",
+    "unrecognized option",
+    "cannot access",
+    "cannot open",
+    "is a directory",
+    "not a directory",
+    "bad substitution",
+)
+_SHELL_NOT_FOUND_RE = re.compile(r"\bnot found\b", re.IGNORECASE)
+
+
+def _output_has_shell_error(out_text: str) -> bool:
+    """Fast check for shell error diagnostics in command output.
+
+    Shell errors appear at the start or tail of command output; bounding the
+    inspected window avoids scanning multi-megabyte `find /` or `cat` dumps.
+    """
+    if not out_text:
+        return False
+    sample = out_text if len(out_text) <= 4096 else (out_text[:2048] + "\n" + out_text[-2048:])
+    lowered = sample.lower()
+    if any(marker in lowered for marker in _SHELL_ERROR_MARKERS):
+        return True
+    return bool(_SHELL_NOT_FOUND_RE.search(lowered))
 
 _LLM_POSITIVE_TOKENS = frozenset(
     {
@@ -94,31 +134,56 @@ _COMMAND_LIST_KEYS = (
 )
 
 
+def _is_ignored_path(path: Path) -> bool:
+    """Return True for macOS metadata (__MACOSX, .DS_Store), dotfiles, or inputs.json."""
+    if any(part.upper() == "__MACOSX" for part in path.parts):
+        return True
+    name_lower = path.name.lower()
+    if name_lower.startswith(".") or name_lower in _IGNORED_FILENAMES:
+        return True
+    if "cowrie.log" in name_lower:
+        return True
+    return False
+
+
 def _is_supported_file(path: Path) -> bool:
     """Return True if path looks like a supported JSON/JSONL/GZ/CSV log file."""
-    name_lower = path.name.lower()
-    if name_lower.startswith(".") or "cowrie.log" in name_lower:
+    if _is_ignored_path(path):
         return False
     if path.suffix.lower() in _SUPPORTED_SUFFIXES:
         return True
-    return "cowrie.json" in name_lower
+    return "cowrie.json" in path.name.lower()
 
 
-def _collect_input_files(inputs: str | Path | Iterable[str | Path]) -> list[tuple[str, Path]]:
-    """Collect input files paired with an optional sensor subfolder name."""
+def _collect_input_files(
+    inputs: str | Path | Iterable[str | Path],
+) -> list[tuple[str, Path, Path]]:
+    """Collect input files as (fallback_sensor, file_path, root_dir).
+
+    Uses os.walk() on a single resolved root_dir to avoid redundant per-file
+    resolve() syscalls on large multi-thousand-file archives.
+    """
     raw_items = [Path(inputs)] if isinstance(inputs, (str, Path)) else [Path(p) for p in inputs]
-    collected: list[tuple[str, Path]] = []
+    collected: list[tuple[str, Path, Path]] = []
 
     for item in raw_items:
         if item.is_dir():
             root_resolved = item.resolve()
-            for child in sorted(item.rglob("*")):
-                if child.is_file() and _is_supported_file(child):
-                    parent_resolved = child.parent.resolve()
-                    fallback_sensor = "" if parent_resolved == root_resolved else child.parent.name
-                    collected.append((fallback_sensor, child))
+            for dirpath, dirnames, filenames in os.walk(root_resolved):
+                # Prune __MACOSX and hidden folders in-place before descending
+                dirnames[:] = sorted(
+                    d for d in dirnames if d.upper() != "__MACOSX" and not d.startswith(".")
+                )
+                cur_dir = Path(dirpath)
+                fallback_sensor = "" if cur_dir == root_resolved else cur_dir.name
+                for fname in sorted(filenames):
+                    child = cur_dir / fname
+                    if _is_supported_file(child):
+                        collected.append((fallback_sensor, child, root_resolved))
         elif item.is_file():
-            collected.append(("", item))
+            resolved_file = item.resolve()
+            if not _is_ignored_path(resolved_file):
+                collected.append(("", resolved_file, resolved_file.parent))
         else:
             raise FileNotFoundError(f"Input path does not exist: {item}")
 
@@ -155,22 +220,13 @@ def _resolve_verified_label(
     *,
     assume_verified_llm: bool = True,
 ) -> int | None:
-    """Determine ground-truth label_id without ever mislabeling non-LLM records.
-
-    Priority:
-      1. Explicit boolean flags (`is_llm`, `is_llm_agent`, `verified_llm`, `llm_agent`).
-      2. Explicit actor/label metadata (`label_id`, `label`, `actor_type`, `agent_type`,
-         `attacker_type`, `class_name`, `model`, `llm_model`).
-      3. Fallback to BehaviorClass.LLM_AGENT ONLY if assume_verified_llm=True
-         (e.g., loading a dataset whose entire archive is verified LLM-agent traces).
-    """
+    """Determine ground-truth label_id without ever mislabeling non-LLM records."""
     for bool_key in ("is_llm_agent", "is_llm", "verified_llm", "llm_agent"):
         if bool_key in record and record[bool_key] is not None:
             parsed = _parse_bool_flag(record[bool_key])
             if parsed is True:
                 return LLM_CLASS_ID
             if parsed is False:
-                # Explicitly non-LLM: check if another verified taxonomy label exists, else None
                 for alt_key in ("label_id", "label", "actor_type", "attacker_type", "class_name"):
                     alt_val = record.get(alt_key)
                     if alt_val is not None and str(alt_val).strip() != "":
@@ -184,7 +240,6 @@ def _resolve_verified_label(
         if val is not None and str(val).strip() != "":
             return _map_explicit_label_value(val)
 
-    # Presence of a non-empty LLM model identifier (e.g. "gpt-4o", "claude-3-5-sonnet")
     for model_key in ("llm_model", "agent_model", "model_name"):
         model_val = record.get(model_key)
         if isinstance(model_val, str) and model_val.strip():
@@ -233,31 +288,58 @@ def _is_cowrie_event_dict(obj: dict[str, Any]) -> bool:
     return False
 
 
-def _detect_file_format(path: Path) -> str:
-    """Inspect the beginning of a file to classify it as 'cowrie' or 'session_records'."""
+def _is_zenodo_turn_list(obj: Any) -> bool:
+    """Return True if parsed JSON matches Zenodo 'Honey for the Agent' nested turns.
+
+    Expected shape:
+      Turn 0: [[system_prompt, start_iso_timestamp], [banner_text, banner_elapsed_ms]]
+      Turn k: [[command_str, cmd_elapsed_ms], [shell_output, out_elapsed_ms], ...]
+    """
+    if not isinstance(obj, list) or len(obj) == 0:
+        return False
+    turn0 = obj[0]
+    if not isinstance(turn0, list) or len(turn0) < 2:
+        return False
+    first_pair = turn0[0]
+    return (
+        isinstance(first_pair, list)
+        and len(first_pair) >= 2
+        and isinstance(first_pair[0], str)
+    )
+
+
+def _peek_file_format(path: Path) -> str:
+    """Fast format inspection for routing files to the right parser."""
     if path.suffix.lower() == ".csv":
         return "session_records"
 
     with _open_text(path) as handle:
-        first_nonempty = ""
+        # Read a tiny prefix first so single-line minified JSON files are not read twice
+        prefix = handle.read(64).lstrip()
+        if not prefix:
+            return "session_records"
+        if prefix.startswith("[[["):
+            return "zenodo_turns"
+
+        handle.seek(0)
+        head = ""
         for raw_line in handle:
             stripped = raw_line.strip()
             if stripped:
-                first_nonempty = stripped
+                head = stripped
                 break
-        if not first_nonempty:
+        if not head:
             return "session_records"
 
-        # If whole-file JSON array or pretty-printed JSON object
-        if first_nonempty.startswith("[") or (
-            first_nonempty.startswith("{") and not first_nonempty.endswith("}")
-        ):
+        if head.startswith("[") or (head.startswith("{") and not head.endswith("}")):
             handle.seek(0)
             try:
                 payload = json.load(handle)
             except json.JSONDecodeError:
                 return "session_records"
 
+            if _is_zenodo_turn_list(payload):
+                return "zenodo_turns"
             if isinstance(payload, list):
                 for item in payload:
                     if isinstance(item, dict):
@@ -272,8 +354,8 @@ def _detect_file_format(path: Path) -> str:
                         return "cowrie_wrapped"
                 return "session_records"
 
-        # Line-delimited JSON: inspect first valid JSON dict line
-        for line in (first_nonempty, *handle):
+        # Line-delimited JSON: inspect first valid dict line
+        for line in (head, *handle):
             text = line.strip()
             if not text:
                 continue
@@ -307,7 +389,6 @@ def _iter_session_records(path: Path) -> tuple[list[dict[str, Any]], int]:
     if not stripped:
         return records, corrupted
 
-    # Try full-document JSON first (handles single object, wrapper dict, or JSON array)
     try:
         parsed = json.loads(stripped)
         if isinstance(parsed, list):
@@ -333,7 +414,6 @@ def _iter_session_records(path: Path) -> tuple[list[dict[str, Any]], int]:
     except json.JSONDecodeError:
         pass
 
-    # Fallback: line-delimited JSONL
     for line in raw_text.splitlines():
         text = line.strip()
         if not text:
@@ -398,9 +478,173 @@ def _safe_float(val: Any, default: float | None = None) -> float | None:
         return default
 
 
+def _extract_zenodo_hierarchy(path: Path, root_dir: Path) -> tuple[str, str, str, str, str]:
+    """Extract (raw_session_id, prompt, budget, honeypot_type, llm_model) from file path."""
+    try:
+        rel_parts = path.relative_to(root_dir).parts
+    except ValueError:
+        rel_parts = path.parts[-5:]
+
+    # Strip leading Logs_final if input root was parent directory data/raw/honey_for_the_agent
+    if rel_parts and rel_parts[0].lower() == "logs_final":
+        rel_parts = rel_parts[1:]
+
+    if len(rel_parts) >= 5:
+        prompt, budget, honeypot_type, llm_model = rel_parts[-5], rel_parts[-4], rel_parts[-3], rel_parts[-2]
+        stem = Path(rel_parts[-1]).stem
+        raw_sid = f"{prompt}/{budget}/{honeypot_type}/{llm_model}/{stem}"
+    else:
+        prompt = "unknown_prompt"
+        budget = "unknown_budget"
+        honeypot_type = path.parent.parent.name if len(path.parents) >= 2 else "unknown_backend"
+        llm_model = path.parent.name if len(path.parents) >= 1 else "unknown_model"
+        rel_no_ext = "/".join((*rel_parts[:-1], Path(rel_parts[-1]).stem)) if rel_parts else path.stem
+        raw_sid = rel_no_ext or path.stem
+
+    return raw_sid, prompt, budget, honeypot_type, llm_model
+
+
+def _parse_zenodo_turn_file(
+    path: Path,
+    root_dir: Path,
+    *,
+    source_dataset: str,
+    effective_salt: str,
+    ip_cache: dict[str, str],
+    assume_verified_llm: bool,
+    label_lookup: dict[str, int | str],
+) -> tuple[dict[str, Any] | None, int]:
+    """Parse one Zenodo 'Honey for the Agent' nested-turn JSON file into SESSION_COLUMNS."""
+    try:
+        with _open_text(path) as handle:
+            turns = json.load(handle)
+    except json.JSONDecodeError:
+        return None, 1
+
+    if not _is_zenodo_turn_list(turns):
+        return None, 1
+
+    raw_sid, prompt, _budget, honeypot_type, llm_model = _extract_zenodo_hierarchy(path, root_dir)
+    session_id = f"{source_dataset}:{raw_sid}"
+
+    # Deterministic source group key for group_split() since raw IPs are absent in Zenodo traces
+    if prompt != "unknown_prompt":
+        group_key = f"zenodo_llm:{prompt}:{honeypot_type}:{llm_model}"
+    else:
+        group_key = f"zenodo_llm:{honeypot_type}:{llm_model}:{raw_sid}"
+
+    if group_key in ip_cache:
+        src_ip_hash = ip_cache[group_key]
+    else:
+        src_ip_hash = hash_ip(group_key, salt=effective_salt)
+        ip_cache[group_key] = src_ip_hash
+
+    # Turn 0: [[system_prompt, start_iso_timestamp], [banner_text, banner_elapsed_ms]]
+    turn0 = turns[0]
+    start_time = parse_iso_timestamp(turn0[0][1]) if len(turn0[0]) >= 2 else None
+    banner_ms: float | None = None
+    if len(turn0) >= 2 and isinstance(turn0[1], list) and len(turn0[1]) >= 2:
+        banner_ms = _safe_float(turn0[1][1])
+
+    max_elapsed_ms = banner_ms if (banner_ms is not None and banner_ms >= 0.0) else 0.0
+    commands: list[str] = []
+    cmd_ms_list: list[float | None] = []
+    failed_command_count = 0
+
+    for turn in turns[1:]:
+        if not isinstance(turn, list) or len(turn) == 0:
+            continue
+
+        cmd_pair = turn[0]
+        cmd_text = ""
+        cmd_ms: float | None = None
+        if isinstance(cmd_pair, list) and len(cmd_pair) >= 1:
+            if isinstance(cmd_pair[0], str):
+                cmd_text = cmd_pair[0].strip()
+            if len(cmd_pair) >= 2:
+                cmd_ms = _safe_float(cmd_pair[1])
+                if cmd_ms is not None and cmd_ms > max_elapsed_ms:
+                    max_elapsed_ms = cmd_ms
+
+        out_text = ""
+        if len(turn) >= 2 and isinstance(turn[1], list) and len(turn[1]) >= 1:
+            if isinstance(turn[1][0], str):
+                out_text = turn[1][0]
+            if len(turn[1]) >= 2:
+                out_ms = _safe_float(turn[1][1])
+                if out_ms is not None and out_ms > max_elapsed_ms:
+                    max_elapsed_ms = out_ms
+
+        if not cmd_text:
+            continue
+
+        commands.append(sanitize_command(cmd_text))
+        cmd_ms_list.append(cmd_ms)
+        if out_text and _output_has_shell_error(out_text):
+            failed_command_count += 1
+
+    # Timing features in seconds (converted from elapsed_ms, clamping negative deltas to 0.0)
+    command_iats: list[float] = []
+    for i in range(1, len(cmd_ms_list)):
+        prev_ms, curr_ms = cmd_ms_list[i - 1], cmd_ms_list[i]
+        if prev_ms is not None and curr_ms is not None:
+            command_iats.append(round(max(0.0, (curr_ms - prev_ms) / 1000.0), 6))
+
+    first_cmd_delay_sec: float | None = None
+    if cmd_ms_list and cmd_ms_list[0] is not None:
+        base_ms = banner_ms if (banner_ms is not None and banner_ms >= 0.0) else 0.0
+        first_cmd_delay_sec = round(max(0.0, (cmd_ms_list[0] - base_ms) / 1000.0), 6)
+
+    duration_sec = round(max(0.0, max_elapsed_ms / 1000.0), 6)
+
+    rule_hint_id = infer_rule_label(
+        commands=commands,
+        command_iats=command_iats,
+        failed_command_count=failed_command_count,
+        login_failed_count=0,
+        file_download_count=0,
+        login_success_count=1,
+    )
+
+    if raw_sid in label_lookup:
+        resolved_label: int | None = label_to_id(label_lookup[raw_sid])
+    elif path.stem in label_lookup:
+        resolved_label = label_to_id(label_lookup[path.stem])
+    else:
+        resolved_label = LLM_CLASS_ID if assume_verified_llm else None
+
+    row = {
+        "session_id": session_id,
+        "raw_session_id": raw_sid,
+        "source_dataset": source_dataset,
+        "protocol": "ssh",
+        "src_ip_hash": src_ip_hash,
+        "start_time": start_time,
+        "duration_sec": duration_sec,
+        "event_count": len(turns) * 2 + 2,
+        "login_attempts": 1,
+        "login_success_count": 1,
+        "login_failed_count": 0,
+        "unique_usernames": 1,
+        "unique_passwords": 1,
+        "unique_creds_count": 1,
+        "commands": commands,
+        "command_count": len(commands),
+        "failed_command_count": failed_command_count,
+        "command_iats": command_iats,
+        "first_cmd_delay_sec": first_cmd_delay_sec,
+        "file_transfer_count": 0,
+        "download_urls": [],
+        "download_shasums": [],
+        "rule_hint_label_id": rule_hint_id,
+        "label_id": resolved_label,
+    }
+    return row, 0
+
+
 def _extract_commands_and_timing(
     record: dict[str, Any],
-) -> tuple[list[str], list[float], int, datetime | None, datetime | None]:
+) -> tuple[list[str], list[float], int, Any, Any]:
     """Extract sanitized commands, IATs, failed command count, and first/last command timestamps."""
     raw_items: list[Any] = []
     for key in _COMMAND_LIST_KEYS:
@@ -409,7 +653,7 @@ def _extract_commands_and_timing(
             break
 
     commands: list[str] = []
-    cmd_dts: list[datetime | None] = []
+    cmd_dts: list[Any] = []
     failed_count = 0
 
     for item in raw_items:
@@ -419,7 +663,6 @@ def _extract_commands_and_timing(
                 commands.append(sanitize_command(cleaned))
                 cmd_dts.append(None)
         elif isinstance(item, dict):
-            # Support step/turn dicts from LLM agent traces
             role = str(item.get("role", "") or "").strip().lower()
             if role in {"system", "honeypot", "server", "environment", "observation"}:
                 continue
@@ -441,12 +684,10 @@ def _extract_commands_and_timing(
             if is_failed is True or exit_code != 0:
                 failed_count += 1
 
-    # Explicit failed_command_count overrides inferred 0 if present
     explicit_failed = _safe_int(record.get("failed_command_count"), default=-1)
     if explicit_failed >= 0:
         failed_count = explicit_failed
 
-    # Compute IATs from explicit list or from per-command timestamps
     explicit_iats_raw = _parse_list_field(record.get("command_iats"))
     command_iats: list[float] = []
     if explicit_iats_raw:
@@ -477,7 +718,7 @@ def _normalize_session_record(
     ip_cache: dict[str, str],
     assume_verified_llm: bool,
 ) -> dict[str, Any]:
-    """Convert a single non-Cowrie session/trace record into the 24-column SESSION_COLUMNS dict."""
+    """Convert a single non-Cowrie session/trace dict into the 24-column SESSION_COLUMNS dict."""
     raw_sid = None
     for sid_key in ("raw_session_id", "session_id", "session", "trace_id", "id"):
         val = record.get(sid_key)
@@ -496,7 +737,6 @@ def _normalize_session_record(
     uid_parts = [source_dataset] + ([sensor] if sensor else []) + [raw_sid]
     session_id = ":".join(uid_parts)
 
-    # Source IP hashing (never keep raw IP)
     raw_ip = None
     for ip_key in ("src_ip", "source_ip", "client_ip", "attacker_ip", "remote_ip", "ip"):
         val = record.get(ip_key)
@@ -511,10 +751,8 @@ def _normalize_session_record(
             src_ip_hash = hash_ip(raw_ip, salt=effective_salt)
             ip_cache[raw_ip] = src_ip_hash
     elif record.get("src_ip_hash") and str(record["src_ip_hash"]).strip():
-        # Hash existing identifier consistently with team salt if not raw IP
         src_ip_hash = str(record["src_ip_hash"]).strip()
     else:
-        # Derive a deterministic per-agent-run group key if source IP is absent in synthetic/API traces
         agent_key = record.get("agent_id") or record.get("run_id") or record.get("experiment_id")
         if agent_key and str(agent_key).strip():
             src_ip_hash = hash_ip(f"agent:{agent_key}", salt=effective_salt)
@@ -674,7 +912,6 @@ def _parse_cowrie_group(
             acc.add_event(ev, seq_idx)
             seq_idx += 1
 
-            # Capture any explicit actor/LLM metadata attached to Cowrie events
             if any(
                 k in ev
                 for k in (
@@ -731,18 +968,17 @@ def load_honey_agent_sessions(
         input_paths: File(s) or directory containing Honey for the Agent logs.
         output_parquet_path: Optional destination Parquet path.
         source_dataset: Value written into the `source_dataset` column.
-        input_format: 'auto', 'cowrie', or 'session_records'.
-        assume_verified_llm: When True (default), sessions without contradicting
-            non-LLM metadata receive label_id = BehaviorClass.LLM_AGENT.
-            When False, only sessions with explicit LLM verification metadata
-            receive label_id = BehaviorClass.LLM_AGENT.
-        session_labels: Optional mapping {raw_session_id: label_id_or_name}
-            for datasets that ship a separate manifest file.
+        input_format: 'auto', 'zenodo_turns', 'cowrie', or 'session_records'.
+        assume_verified_llm: When True (default), verified LLM archives receive
+            label_id = BehaviorClass.LLM_AGENT unless contradicting non-LLM
+            metadata is present.
+        session_labels: Optional mapping {raw_session_id: label_id_or_name}.
         salt: Optional IP hashing salt (otherwise T15_IP_SALT or .ip_salt).
     """
-    if input_format not in {"auto", "cowrie", "session_records"}:
+    valid_formats = {"auto", "zenodo_turns", "cowrie", "session_records"}
+    if input_format not in valid_formats:
         raise ValueError(
-            f"Unsupported input_format='{input_format}'. Expected 'auto', 'cowrie', or 'session_records'."
+            f"Unsupported input_format='{input_format}'. Expected one of {sorted(valid_formats)}."
         )
 
     effective_salt = get_salt(salt)
@@ -751,16 +987,19 @@ def load_honey_agent_sessions(
     collected = _collect_input_files(input_paths)
 
     cowrie_files: list[tuple[str, Path]] = []
-    record_files: list[tuple[str, Path]] = []
+    zenodo_files: list[tuple[Path, Path]] = []
+    record_files: list[tuple[str, Path, str]] = []
     detected_formats: set[str] = set()
 
-    for fallback_sensor, path in collected:
-        fmt = _detect_file_format(path) if input_format == "auto" else input_format
+    for fallback_sensor, path, root_dir in collected:
+        fmt = _peek_file_format(path) if input_format == "auto" else input_format
         detected_formats.add(fmt)
         if fmt == "cowrie":
             cowrie_files.append((fallback_sensor, path))
+        elif fmt == "zenodo_turns":
+            zenodo_files.append((path, root_dir))
         else:
-            record_files.append((fallback_sensor, path))
+            record_files.append((fallback_sensor, path, fmt))
 
     rows: list[dict[str, Any]] = []
     corrupted_total = 0
@@ -777,9 +1016,22 @@ def load_honey_agent_sessions(
         rows.extend(cowrie_rows)
         corrupted_total += c_bad
 
-    for fallback_sensor, path in record_files:
-        # Handle {"session_id": ..., "events": [cowrie_events...]} wrapped files
-        if _detect_file_format(path) == "cowrie_wrapped":
+    for path, root_dir in zenodo_files:
+        row, z_bad = _parse_zenodo_turn_file(
+            path,
+            root_dir,
+            source_dataset=source_dataset,
+            effective_salt=effective_salt,
+            ip_cache=ip_cache,
+            assume_verified_llm=assume_verified_llm,
+            label_lookup=label_lookup,
+        )
+        corrupted_total += z_bad
+        if row is not None:
+            rows.append(row)
+
+    for fallback_sensor, path, fmt in record_files:
+        if fmt == "cowrie_wrapped":
             with _open_text(path) as handle:
                 try:
                     wrapper = json.load(handle)
@@ -824,7 +1076,6 @@ def load_honey_agent_sessions(
                 row["label_id"] = label_to_id(label_lookup[row["raw_session_id"]])
             rows.append(row)
 
-    # Guarantee unique session_id if multiple files share generic raw IDs
     seen_sids: dict[str, int] = {}
     for row in rows:
         sid = row["session_id"]
@@ -856,7 +1107,7 @@ def summarize_dataset_for_card(
 ) -> dict[str, Any]:
     """Compute factual summary statistics from a parsed Honey for the Agent DataFrame."""
     files = _collect_input_files(input_paths)
-    raw_bytes = sum(p.stat().st_size for _, p in files if p.exists())
+    raw_bytes = sum(p.stat().st_size for _, p, _ in files if p.exists())
     parquet_bytes = (
         Path(output_parquet_path).stat().st_size
         if output_parquet_path and Path(output_parquet_path).exists()
@@ -867,8 +1118,11 @@ def summarize_dataset_for_card(
     start_min = str(valid_ts.min()) if len(valid_ts) else "N/A"
     start_max = str(valid_ts.max()) if len(valid_ts) else "N/A"
 
-    label_counts = (
-        df["label_id"].value_counts(dropna=False).to_dict() if len(df) else {}
+    label_counts = df["label_id"].value_counts(dropna=False).to_dict() if len(df) else {}
+    hint_counts = (
+        df["rule_hint_label_id"].value_counts(dropna=False).sort_index().to_dict()
+        if len(df)
+        else {}
     )
     unique_urls = {
         u for urls in df["download_urls"] if isinstance(urls, (list, tuple)) for u in urls
@@ -876,6 +1130,23 @@ def summarize_dataset_for_card(
     unique_shas = {
         s for shas in df["download_shasums"] if isinstance(shas, (list, tuple)) for s in shas
     }
+
+    # Extract Zenodo hierarchy counts (prompts, budgets, backends, models) when present
+    prompts: set[str] = set()
+    budgets: set[str] = set()
+    backends: set[str] = set()
+    models: set[str] = set()
+    for rsid in df["raw_session_id"].astype(str):
+        parts = rsid.split("/")
+        if len(parts) == 5 and parts[0].startswith("prompt_"):
+            prompts.add(parts[0])
+            budgets.add(parts[1])
+            backends.add(parts[2])
+            models.add(parts[3])
+
+    total_cmds = int(df["command_count"].sum()) if len(df) else 0
+    total_failed_cmds = int(df["failed_command_count"].sum()) if len(df) else 0
+    zero_cmd_sessions = int((df["command_count"] == 0).sum()) if len(df) else 0
 
     return {
         "n_files": len(files),
@@ -895,10 +1166,21 @@ def summarize_dataset_for_card(
         "detected_formats": df.attrs.get("detected_formats", []),
         "llm_verified_sessions": int((df["label_id"] == LLM_CLASS_ID).sum()) if len(df) else 0,
         "label_counts": {str(k): int(v) for k, v in label_counts.items()},
+        "rule_hint_counts": {f"{int(k)}:{id_to_label(int(k))}": int(v) for k, v in hint_counts.items()},
         "median_command_count": float(df["command_count"].median()) if len(df) else 0.0,
-        "median_duration_sec": float(df["duration_sec"].median()) if len(df) else 0.0,
+        "mean_command_count": round(float(df["command_count"].mean()), 2) if len(df) else 0.0,
+        "zero_command_sessions": zero_cmd_sessions,
+        "total_commands": total_cmds,
+        "failed_command_rate_pct": (
+            round(100.0 * total_failed_cmds / total_cmds, 2) if total_cmds > 0 else 0.0
+        ),
+        "median_duration_sec": round(float(df["duration_sec"].median()), 2) if len(df) else 0.0,
         "unique_download_urls": len(unique_urls),
         "unique_download_shasums": len(unique_shas),
+        "zenodo_prompts": sorted(prompts),
+        "zenodo_budgets": sorted(budgets),
+        "zenodo_backends": sorted(backends),
+        "zenodo_models": sorted(models),
     }
 
 
@@ -907,17 +1189,37 @@ def render_data_card_markdown(summary: dict[str, Any], *, output_parquet_path: s
     pq_mb = summary["parquet_size_mb"]
     ratio = summary["compression_ratio"]
     size_line = (
-        f"`{summary['raw_size_mb']} MB` raw -> `{pq_mb} MB` Parquet (`{ratio}x`)"
+        f"`{summary['raw_size_mb']:.2f} MB` JSON thô -> `{pq_mb:.2f} MB` Apache Parquet (**giảm `{ratio}x`**)"
         if pq_mb is not None and ratio is not None
-        else f"`{summary['raw_size_mb']} MB` raw"
+        else f"`{summary['raw_size_mb']:.2f} MB` JSON thô"
     )
+
+    zenodo_section: list[str] = []
+    if summary.get("zenodo_backends"):
+        zenodo_section = [
+            "",
+            "## 2. Cấu trúc phân tầng của tập Zenodo `Logs_final`",
+            "",
+            f"- **Số kịch bản System Prompt ({len(summary['zenodo_prompts'])}):** `{', '.join(summary['zenodo_prompts'])}`",
+            f"- **Ngân sách bước tối đa ({len(summary['zenodo_budgets'])}):** `{', '.join(summary['zenodo_budgets'])}` lượt",
+            f"- **Hệ thống Honeypot / Backend ({len(summary['zenodo_backends'])}):** `{', '.join(summary['zenodo_backends'])}`",
+            f"- **Mô hình LLM tấn công ({len(summary['zenodo_models'])}):** `{', '.join(summary['zenodo_models'])}`",
+            "- **Quy ước nhóm nguồn (`src_ip_hash`):** Vì bộ Zenodo lưu log theo từng phiên thí nghiệm không kèm IP mạng thật, loader tạo khóa nhóm tất định `hash_ip(f\"zenodo_llm:{prompt}:{honeypot_type}:{llm_model}\")` (dùng salt cục bộ trong `T15_IP_SALT`/`.ip_salt`), sinh ra **`"
+            + f"{summary['unique_src_ip_hashes']:,}"
+            + "`** nhóm độc lập phục vụ `StratifiedGroupKFold` (`splitter.py`) mà không đưa tên mô hình hay IP vào đặc trưng.",
+        ]
+
+    sec_num_label = 3 if zenodo_section else 2
+    sec_num_limit = 4 if zenodo_section else 3
+
     return "\n".join(
         [
-            "# Data Card: Honey for the Agent / LLM-Agent Honeypot Traces",
+            "# Data Card: Honey for the Agent (Zenodo `10.5281/zenodo.20818246`)",
             "",
             f"> **File Parquet đầu ra:** `{output_parquet_path}`  ",
+            "> **Nguồn công khai:** *Honey for the Agent: Cyber Deception and Behavioral Fingerprinting of LLM-Based Attackers* — Zenodo DOI [`10.5281/zenodo.20818246`](https://doi.org/10.5281/zenodo.20818246)  ",
             "> **Lệnh tái lập:**  ",
-            f"> `python -m src.m1_data_pipeline.honey_agent_loader -i data/raw/honey_for_the_agent -o {output_parquet_path} --write-card data/data_cards/honey_agent_card.md`",
+            f"> `python -m src.m1_data_pipeline.honey_agent_loader -i data/raw/honey_for_the_agent/Logs_final -o {output_parquet_path} --write-card data/data_cards/honey_agent_card.md`",
             "",
             "---",
             "",
@@ -925,31 +1227,34 @@ def render_data_card_markdown(summary: dict[str, Any], *, output_parquet_path: s
             "",
             "| Thuộc tính | Giá trị đo thực tế |",
             "| :--- | :--- |",
-            "| **Nguồn dữ liệu** | *Honey for the Agent* / `palisaderesearch/LLM-Honeypot-Logs` (`data/raw/honey_for_the_agent/`) |",
-            f"| **Định dạng phát hiện** | `{', '.join(summary['detected_formats']) or 'unknown'}` ({summary['n_files']} file) |",
-            f"| **Khoảng thời gian thu thập** | `{summary['date_range']}` |",
-            f"| **Tổng số phiên (`sessions`)** | `{summary['n_sessions']:,}` (trong đó `{summary['llm_verified_sessions']:,}` phiên xác thực lớp `{LLM_CLASS_ID}` – `{LLM_CLASS_NAME}`) |",
-            f"| **Số nguồn duy nhất (`src_ip_hash`)** | `{summary['unique_src_ip_hashes']:,}` |",
-            f"| **Số dòng JSON hỏng bỏ qua** | `{summary['corrupted_lines']}` |",
+            "| **Nguồn dữ liệu** | Zenodo `10.5281/zenodo.20818246` (`data/raw/honey_for_the_agent/Logs_final/`) |",
+            f"| **Định dạng phát hiện** | `{', '.join(summary['detected_formats']) or 'unknown'}` (`{summary['n_files']:,}` file JSON) |",
+            f"| **Khoảng thời gian ghi nhận** | `{summary['date_range']}` |",
+            f"| **Tổng số phiên (`sessions`)** | `{summary['n_sessions']:,}` (trong đó `{summary['llm_verified_sessions']:,}` phiên ground-truth lớp `{LLM_CLASS_ID}` – `{LLM_CLASS_NAME}`) |",
+            f"| **Số nhóm nguồn duy nhất (`src_ip_hash`)** | `{summary['unique_src_ip_hashes']:,}` |",
+            f"| **Số file/dòng JSON hỏng bỏ qua** | `{summary['corrupted_lines']}` |",
             f"| **Dung lượng lưu trữ** | {size_line} |",
-            f"| **Trung vị số lệnh / thời lượng phiên** | `{summary['median_command_count']:.1f}` lệnh · `{summary['median_duration_sec']:.2f}s` |",
+            f"| **Số lệnh (tổng / trung bình / trung vị)** | `{summary['total_commands']:,}` lệnh · TB `{summary['mean_command_count']}` · TV `{summary['median_command_count']:.1f}` (`{summary['zero_command_sessions']}` phiên 0 lệnh) |",
+            f"| **Tỉ lệ lệnh gặp lỗi shell / trung vị thời lượng** | `{summary['failed_command_rate_pct']}%` · `{summary['median_duration_sec']:.2f}s` |",
             f"| **IoC tải tệp duy nhất** | `{summary['unique_download_urls']}` URL · `{summary['unique_download_shasums']}` SHA-256 |",
+            *zenodo_section,
             "",
             "---",
             "",
-            "## 2. Phân bố nhãn chuẩn (`label_id`) & Quy tắc ẩn danh",
+            f"## {sec_num_label}. Phân bố nhãn chuẩn (`label_id`) vs Gợi ý luật (`rule_hint_label_id`) & Ẩn danh",
             "",
-            f"- Phân bố `label_id`: `{json.dumps(summary['label_counts'])}`",
-            "- Toàn bộ địa chỉ IP nguồn được băm bằng `HMAC-SHA256` (`hash_ip`) dùng salt từ `T15_IP_SALT`/`.ip_salt`.",
-            "- Mọi URL và địa chỉ IPv4 trong lệnh đều được che thành `<URL>` / `<IP>` (`sanitize_command`).",
-            f"- Nhãn `{LLM_CLASS_ID}` (`{LLM_CLASS_NAME}`) chỉ gán cho các phiên xác thực từ nguồn tác nhân LLM; không dùng `rule_hint_label_id` làm nhãn huấn luyện.",
+            f"- **Nhãn ground-truth (`label_id`):** `{json.dumps(summary['label_counts'])}`",
+            f"- **Gợi ý heuristic nếu chỉ dùng luật Cowrie (`rule_hint_label_id` – CHỈ cho EDA):** `{json.dumps(summary['rule_hint_counts'])}` *(cho thấy luật tĩnh không thể nhận diện lớp `5:llm_agent`, khẳng định sự cần thiết của bộ phân loại ML)*.",
+            "- Toàn bộ khóa nhóm `src_ip_hash` được băm một chiều bằng `HMAC-SHA256` (`hash_ip`); không có IP thô nào lọt vào bảng phiên hay vector đặc trưng.",
+            "- Mọi URL và địa chỉ IPv4 trong cột `commands` đều đã được che thành `<URL>` / `<IP>` qua `sanitize_command()`.",
             "",
             "---",
             "",
-            "## 3. Lưu ý & Giới hạn cho Báo cáo ACM",
+            f"## {sec_num_limit}. Lưu ý & Giới hạn cho Báo cáo ACM",
             "",
-            "1. Lớp `llm_agent` là lớp hiếm trong tổng thể tập dữ liệu đa nguồn — bắt buộc kiểm tra `split_report()` để xác nhận `llm_agent` có mặt ở cả `train`, `val`, và `test` với 0 trùng `src_ip_hash`.",
-            "2. Nếu dataset gốc có ít nhóm `src_ip_hash` duy nhất (ví dụ tất cả agent chạy từ cùng một máy chủ thí nghiệm), cần ghi nhận rõ ràng trong phần Threat Model / Limitations và sử dụng `agent_id`/`run_id` nếu được cung cấp làm khóa nhóm độc lập.",
+            "1. **Cấu trúc thời gian:** Các phiên trong Zenodo ghi mốc thời gian theo `elapsed_ms` từng lượt (tính từ Turn 0) thay vì log sự kiện Cowrie rời rạc; loader đã chuẩn hóa về giây (`first_cmd_delay_sec`, `command_iats`, `duration_sec`) và phát hiện lỗi lệnh từ `shell_output` để đồng bộ hoàn toàn với 24 cột `SESSION_COLUMNS`.",
+            "2. **Phạm vi dữ liệu:** `honey_agent.parquet` cung cấp ground-truth lớp `5` (`llm_agent`). Để chia `data/splits/splits.json` và huấn luyện/đánh giá bộ phân loại 6 lớp đầy đủ, cần ghép thêm `lab_labeled.parquet` (nhãn chuẩn lớp `0–4` từ VM `t15-lab` của thành viên C).",
+            "3. **Chống mất cân bằng khi ghép tập:** Tập Zenodo có quy mô lớn (`16k+` phiên `llm_agent`); khi ghép với dữ liệu lab hoặc lấy mẫu phân tầng thực nghiệm, cần ghi rõ tỉ lệ mẫu giữa các lớp và chạy `src/m3_behavior_classifier/imbalance_ablation.py` (chỉ oversample trên `train`).",
             "",
         ]
     )
@@ -975,7 +1280,7 @@ def _build_cli() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--format",
-        choices=("auto", "cowrie", "session_records"),
+        choices=("auto", "zenodo_turns", "cowrie", "session_records"),
         default="auto",
         help="Input log format (auto-detected by default).",
     )
