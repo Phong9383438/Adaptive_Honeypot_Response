@@ -43,6 +43,7 @@ Kiểm tra bổ sung bằng tay (nên làm một lần):
 
 | Đợt | Điều kiện (static/adaptive) | Restore snapshot lúc | Seed | Ghi chú |
 |---|---|---|---|---|
+| `run01_static` | static, 40 phiên/kịch bản (200 phiên), `--time-scale 0.2` | 2026-12-24 ~17:58 UTC (restore `s2`) | 42 | 200/200 phiên khớp nhãn, 0 không khớp, 0 mismatch đăng nhập; `malware_download` có `file_download.failed` (mục G). Dữ liệu: `data/raw/lab_labeled/run01_static/` (gitignore) |
 | | | | | |
 
 ## E. Ghi chú lệch so với tài liệu (Cowrie `d203e8e5`)
