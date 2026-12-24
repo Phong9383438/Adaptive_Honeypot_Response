@@ -138,3 +138,4 @@ lab:
     malware_download: "malware_delivery"
     bot_script: "automated_bot"
     human_typing: "human_interactive"
+    mirai_bot: "automated_bot"

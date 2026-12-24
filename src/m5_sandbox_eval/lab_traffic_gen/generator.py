@@ -15,7 +15,7 @@ from typing import Any
 from src.common.config import default_config, get_seed
 from src.common.taxonomy import label_to_id
 from src.m5_sandbox_eval.lab_traffic_gen.safety import validate_lab_config
-from src.m5_sandbox_eval.lab_traffic_gen.scenarios import SCENARIOS
+from src.m5_sandbox_eval.lab_traffic_gen.scenarios import DEFAULT_SCENARIOS, SCENARIOS
 from src.m5_sandbox_eval.lab_traffic_gen.transports import (
     DryRunTransport,
     SSHTransport,
@@ -36,6 +36,7 @@ def generate(
     cfg: dict[str, Any] | None = None,
     sessions_per_scenario: int | None = None,
     seed: int | None = None,
+    scenarios: tuple[str, ...] | list[str] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, str]]:
     cfg = cfg or default_config()
     validate_lab_config(cfg)
@@ -46,7 +47,8 @@ def generate(
     events: list[dict[str, Any]] = []
     labels: dict[str, str] = {}
     clock = START_TIME
-    for scenario, build in SCENARIOS.items():
+    for scenario in (scenarios or DEFAULT_SCENARIOS):
+        build = SCENARIOS[scenario]
         expected = lab["scenario_labels"][scenario]
         for i in range(n):
             plan = build(rng)
@@ -92,6 +94,8 @@ def _build_cli() -> argparse.ArgumentParser:
     mode.add_argument("--ssh", action="store_true", help="Send real SSH sessions to Cowrie in t15-lab.")
     mode.add_argument("--join", metavar="COWRIE_JSON", help="After an --ssh run: label Cowrie's own log "
                       "using the saved session index -> session_labels.json.")
+    p.add_argument("--scenarios", nargs="+", default=None, choices=sorted(SCENARIOS),
+                   help="Scenarios to run (default: the five original ones).")
     p.add_argument("--per-scenario", type=int, default=None)
     p.add_argument("--seed", type=int, default=None)
     p.add_argument("--time-scale", type=float, default=1.0, help="--ssh: multiply think-time (0 = no waiting).")
@@ -114,12 +118,12 @@ def main(argv: list[str] | None = None) -> None:
         return
     if args.ssh:
         transport: Transport = SSHTransport(cfg, time_scale=args.time_scale)
-        generate(transport, cfg=cfg, sessions_per_scenario=args.per_scenario, seed=args.seed)
+        generate(transport, cfg=cfg, sessions_per_scenario=args.per_scenario, seed=args.seed, scenarios=args.scenarios)
         idx, lat = write_ssh_outputs(transport.client_records, out_dir)
         print(f"{len(transport.client_records)} real SSH sessions -> {idx}\nlatency samples -> {lat}\n"
               f"Next: copy Cowrie's cowrie.json out of the VM, then run with --join <that file>.")
         return
-    events, labels = generate(DryRunTransport(cfg), cfg=cfg, sessions_per_scenario=args.per_scenario, seed=args.seed)
+    events, labels = generate(DryRunTransport(cfg), cfg=cfg, sessions_per_scenario=args.per_scenario, seed=args.seed, scenarios=args.scenarios)
     ev_path, lb_path = write_outputs(events, labels, out_dir)
     print(f"{len(labels)} sessions, {len(events)} events -> {ev_path} (labels: {lb_path})")
 

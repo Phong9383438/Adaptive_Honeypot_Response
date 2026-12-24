@@ -117,10 +117,39 @@ def human_typing(rng: random.Random) -> SessionPlan:
     return plan
 
 
+def mirai_bot(rng: random.Random) -> SessionPlan:
+    """Mirai-style telnet/SSH dropper probe replayed as plain commands: IoT shell escape words, busybox
+    capability checks and a bare ``tftp; wget`` (no URL, nothing is downloaded), at machine speed.
+
+    Labelled ``automated_bot`` (not ``malware_delivery``): no payload is fetched, see docs/labeling_guide.md.
+    Only two public families are modelled; others seen in real logs are deliberately NOT generated so
+    the Kaggle test sample still contains unseen bot families.
+    """
+    plan = SessionPlan("mirai_bot", "automated_bot")
+    plan.logins.append(LoginAttempt("root", rng.choice(_PASSWORDS), True, round(rng.uniform(0.2, 0.6), 3)))
+    tok = "".join(rng.choice("ABCDEFGHIJKLMNOPQRSTUVWXYZ") for _ in range(5))
+    if rng.random() < 0.6:
+        cmds = ["enable", "system", "shell", "sh", "cat /proc/mounts", f"/bin/busybox {tok}", "cd /dev/shm",
+                "cat .s || cp /bin/echo .s", f"/bin/busybox {tok}", "tftp; wget", f"/bin/busybox {tok}",
+                "dd bs=52 count=1 if=.s || cat .s || while read i; do echo $i; done < .s", f"/bin/busybox {tok}",
+                "rm .s; exit"]
+    else:
+        cmds = ["enable", "system", "shell", "sh", "ping; sh",
+                rng.choice(["/bin/busybox cat /proc/self/exe || cat /proc/self/exe",
+                            "busybox dd if=$SHELL bs=22 count=1||dd if=/proc/self/exe bs=22 count=1"])]
+    cadence = rng.uniform(0.05, 0.25)
+    for cmd in cmds:
+        plan.steps.append(ShellStep(cmd, round(cadence + rng.uniform(0.0, 0.04), 3)))
+    return plan
+
+
 SCENARIOS: dict[str, Callable[[random.Random], SessionPlan]] = {
     "recon_scan": recon_scan,
     "brute_force": brute_force,
     "malware_download": malware_download,
     "bot_script": bot_script,
     "human_typing": human_typing,
+    "mirai_bot": mirai_bot,
 }
+# Scenarios run by default; extras are opt-in (--scenarios) so seeded runs stay reproducible.
+DEFAULT_SCENARIOS = ("recon_scan", "brute_force", "malware_download", "bot_script", "human_typing")

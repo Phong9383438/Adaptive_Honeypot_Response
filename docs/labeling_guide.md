@@ -47,3 +47,13 @@ Khi C chạy script sinh phiên tấn công trong mạng `host-only`, file manif
 - **Ẩn danh & chống học vẹt nguồn:** Băm `src_ip` thành `src_ip_hash` ngay ở Parser (M1), URL/IPv4 trong lệnh bị che thành `<URL>`/`<IP>`; **cấm đưa `src_ip` / `src_ip_hash` vào ma trận đặc trưng (M2)**; chỉ dùng `src_ip_hash` để gom nhóm khi chia `train/val/test` (`src/m1_data_pipeline/splitter.py`) sao cho cùng một nguồn tấn công không bao giờ xuất hiện ở cả hai tập.
 - **Cảnh báo nhãn vòng tròn:** Cột `rule_hint_label_id` do parser tự sinh bằng các luật ở trên, chỉ dùng để lọc/khám phá nhanh. **Không dùng làm nhãn huấn luyện/đánh giá** (đặc trưng dùng đúng các tín hiệu đó nên `macro-F1` sẽ ảo). Nhãn thật (`label_id`) lấy từ kịch bản lab của C và Honey for the Agent; nếu phải gán nhãn log public thì kiểm tay một mẫu nhỏ và ghi rõ trong báo cáo.
 - **Salt băm IP:** để trong `T15_IP_SALT` hoặc file `.ip_salt` (đã git-ignore), không commit lên repo.
+
+---
+
+## 5. Quy Tắc Bổ Sung (chốt 2026-12-25): bot Mirai chỉ gọi `tftp`/`wget` trống
+
+- **Phiên chỉ gọi `tftp` / `wget` / `busybox wget` không có URL, không có sự kiện `file_download`/`file_upload` (`file_transfer_count == 0`, không có hash tải về) là kiểm tra khả năng của bot, không phải tải mã độc** -> `3` (`automated_bot`), dù có từ khóa `wget`/`tftp`. Mẫu điển hình: `enable ; system ; shell ; sh ; cat /proc/mounts ; /bin/busybox XXXXX ; ... ; tftp; wget; ... ; rm .s; exit`.
+- Chỉ khi có URL được gọi (`wget <URL>`, `curl -O <URL>`, `... | sh`) hoặc có sự kiện tải/thả tệp thì mới là `2` (`malware_delivery`).
+- Phiên chèn khóa SSH (`mdrfckr`) có sự kiện tệp (`file_transfer_count >= 2`) vẫn xếp `2` theo quy tắc sự kiện tệp; đây là trường hợp mơ hồ, ghi `reviewer_note` trong `artifacts/metrics/external_kaggle/review_labels.csv`.
+- Áp dụng cho 15 phiên Kaggle trong tập test độc lập (141 phiên, `artifacts/metrics/external_kaggle/`): gán `3`, khác `rule_hint_label_id` (`2`). Tập này **không dùng để huấn luyện**.
+- Kịch bản lab `mirai_bot` sinh 2 họ Mirai theo quy tắc trên, nhãn `automated_bot`.

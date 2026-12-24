@@ -105,3 +105,22 @@ class DryRunTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MiraiScenarioTests(unittest.TestCase):
+    def test_mirai_is_opt_in_automated_bot_without_any_url(self):
+        from src.m5_sandbox_eval.lab_traffic_gen.scenarios import DEFAULT_SCENARIOS
+
+        self.assertNotIn("mirai_bot", DEFAULT_SCENARIOS)
+        plan = SCENARIOS["mirai_bot"](random.Random(3))
+        self.assertEqual(plan.label, "automated_bot")
+        self.assertGreaterEqual(len(plan.steps), 6)
+        self.assertTrue(all(s.download_url is None and "http" not in s.command for s in plan.steps))
+        self.assertTrue(any("tftp" in s.command or "ping; sh" in s.command for s in plan.steps))
+
+    def test_default_run_unchanged_and_extra_runs_only_requested(self):
+        _, labels = generate(DryRunTransport(CFG), cfg=CFG, sessions_per_scenario=2, seed=7)
+        self.assertFalse(any("mirai" in k for k in labels))
+        _, labels = generate(DryRunTransport(CFG), cfg=CFG, sessions_per_scenario=2, seed=7, scenarios=["mirai_bot"])
+        self.assertEqual(set(labels.values()), {"automated_bot"})
+        self.assertEqual(len(labels), 2)
