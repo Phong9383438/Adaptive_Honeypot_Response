@@ -10,12 +10,12 @@ Tài liệu này dùng để theo dõi tiến độ từng **Module (M1 → M5)*
 ## 1. Tiến độ theo Module kỹ thuật (SP1 → SP4)
 
 ### Module 1: `src/m1_data_pipeline/` (SP1a – Thu thập, Parser & Bảng phiên Parquet)
-- [x] **[A]** Chốt lược đồ 6 lớp hành vi (`src/common/taxonomy.py`), cấu hình repo nền tảng (`pyproject.toml`, `.gitattributes` – *chờ lệnh khởi tạo Git*) & hoàn thiện `docs/labeling_guide.md`.
-- [ ] **[B]** Tải dữ liệu Cowrie/Dionaea public & *Honey for the Agent*; viết Data Card vào `data/data_cards/`.
-- [x] **[A]** Viết `anonymizer.py`, `schema.py`, `cowrie_parser.py`: gom log JSON theo `(sensor, session)`, băm IP (`HMAC-SHA256`, salt không nằm trong code), che URL/IP trong lệnh, xuất `.parquet` vào `data/interim/sessions_parquet/`. Đã có 21 unit test và đã parse thành công 1.4 GB log thật (`518,192` phiên → `cowrie_kaggle.parquet` `24.7 MB`, kèm Data Card `data/data_cards/cowrie_kaggle_card.md`).
-- [ ] **[B]** *(Tùy chọn, đã hạ ưu tiên cho kế hoạch 1 tuần)* `dionaea_parser.py`; bắt buộc: `honey_agent_loader.py` chuẩn hóa *Honey for the Agent* về `SESSION_COLUMNS` (cần xác nhận dataset có đúng định dạng Cowrie JSON không).
-- [ ] **[B]** Thực hiện EDA (`notebooks/01_eda_and_imbalance.ipynb`): phân bố lớp, độ dài phiên, lệnh phổ biến, bảng mất cân bằng lớp.
-- [x] **[A]** `splitter.py` (`group_split`, `split_report`, `save_splits`) đã viết sẵn, chia theo `src_ip_hash`. **[B]** chạy trên dữ liệu thật, kiểm tra lớp hiếm (`llm_agent`) có mặt ở val/test, lưu `data/splits/splits.json`.
+- [x] **[A]** Chốt lược đồ 6 lớp hành vi (`src/common/taxonomy.py`), cấu hình repo nền tảng (`pyproject.toml`, `.gitattributes`, đã khởi tạo GitHub `origin/main`) & hoàn thiện `docs/labeling_guide.md`.
+- [x] **[B]** *(Phần code xong ở `4651511`)* Đã viết `honey_agent_loader.py` + unit tests + khung `data/data_cards/honey_agent_card.md`. *(Còn chờ: tải dữ liệu gốc *Honey for the Agent* về `data/raw/honey_for_the_agent/` để xuất `honey_agent.parquet` và điền số liệu thật vào Data Card).*
+- [x] **[A]** Viết `anonymizer.py`, `schema.py`, `cowrie_parser.py`: gom log JSON theo `(sensor, session)`, băm IP (`HMAC-SHA256`, salt không nằm trong code), che URL/IP trong lệnh, xuất `.parquet` vào `data/interim/sessions_parquet/`. Đã có unit tests và đã parse thành công 1.4 GB log thật (`518,192` phiên → `cowrie_kaggle.parquet` `24.7 MB`, kèm Data Card `data/data_cards/cowrie_kaggle_card.md`).
+- [ ] **[B]** *(Tùy chọn, đã hạ ưu tiên cho kế hoạch 1 tuần)* `dionaea_parser.py`.
+- [ ] **[B]** Chạy `notebooks/01_eda_and_imbalance.ipynb` *(đã có khung notebook ở `4651511`)* trên dữ liệu thật để xuất biểu đồ vào `artifacts/figures/`: phân bố lớp, độ dài phiên, lệnh phổ biến, bảng mất cân bằng lớp.
+- [x] **[A]** `splitter.py` (`group_split`, `split_report`, `save_splits`) đã viết sẵn, chia theo `src_ip_hash` (`StratifiedGroupKFold`). **[B]** *(Chờ dữ liệu thật)* chạy trên dữ liệu thật, kiểm tra lớp hiếm (`llm_agent`) có mặt ở val/test, lưu `data/splits/splits.json`.
 
 ### Module 2: `src/m2_feature_engineering/` (SP1b – Trích xuất đặc trưng)
 - [x] **[A]** `command_tfidf.py`: tách lệnh ghép (`;`, `&&`, `||`, `|`), chuẩn hóa tên lệnh và trích n-gram TF-IDF.
@@ -26,15 +26,15 @@ Tài liệu này dùng để theo dõi tiến độ từng **Module (M1 → M5)*
 ### Module 3: `src/m3_behavior_classifier/` (SP2 – Mô hình phân loại hành vi)
 - [x] **[A]** Xây dựng `baselines.py`, `evaluate_classifier.py`, `train_pipeline.py`: huấn luyện LR, RF, XGBoost với đối chứng Ablation (`unweighted` vs `balanced`), `random_seed: 42`, chia tập theo `src_ip_hash` và đóng gói `ClassifierBundle` (`predict_single` đo `inference_ms`).
 - [x] **[A]** Xuất tự động `macro-F1`, F1 từng lớp, ma trận nhầm lẫn, top feature importance và danh sách mẫu nhầm vào `artifacts/metrics/` *(đã chạy kiểm chứng `--dev-smoke`; chờ ghép thêm dữ liệu nhãn thật của B & C để chốt bảng chính thức)*.
-- [ ] **[B]** Thử nghiệm xử lý mất cân bằng lớp (oversampling chỉ trên tập `train`), lập bảng ablation trước/sau (đặc biệt với lớp hiếm `llm_agent`).
-- [ ] **[B]** Phân tích lỗi (error analysis): các cặp lớp hay nhầm, ví dụ phiên dự đoán sai.
+- [x] **[B]** *(Phần code xong ở `4651511`)* Đã viết `imbalance_ablation.py` (4 chiến lược: `unweighted`, `class_weighted`, `random_oversample`, `sparse_smote` chỉ trên `train`) + unit tests. *(Còn chờ: chạy trên dữ liệu nhãn thật để xuất `imbalance_ablation.{csv,json}` chính thức).*
+- [x] **[B]** *(Phần notebook xong ở `4651511`)* Đã tạo `notebooks/03_error_analysis.ipynb`. *(Còn chờ: chạy phân tích lỗi trên kết quả mô hình chính thức).*
 - [ ] **[B]** *(Đã cắt giảm cho kế hoạch nước rút 1 tuần)* Không bắt buộc thử LSTM / Transformer; tập trung chốt kết quả LR, RF, XGBoost.
 
 ### Module 4: `src/m4_adaptive_policy/` (SP3a – Chính sách phản hồi thích ứng & Mô phỏng)
-- [x] **[A]** `state_action_space.py`: định nghĩa trạng thái (lớp dự đoán, độ tin cậy, bước hiện tại, cờ tải file) & **4 hành động phản hồi MVP** (`static_default`, `tarpit_delay`, `mock_rich_output`, `early_terminate`).
-- [x] **[A]** `rule_policy.py`: xây dựng chính sách phản hồi dựa trên luật.
-- [x] **[A]** `attacker_simulator.py`: dựng bộ mô phỏng kẻ tấn công và hàm phần thưởng (thông tin thu được trừ chi phí; ghi rõ giới hạn tham số giả định trong báo cáo).
-- [x] **[A]** `bandit_policy.py`: triển khai Contextual Bandit, làm ablation so sánh Bandit vs. Luật vs. Phản hồi tĩnh; đo độ trễ suy luận (classifier + policy).
+- [x] **[C]** `state_action_space.py`: định nghĩa trạng thái (lớp dự đoán, độ tin cậy, bước hiện tại, cờ tải file) & **4 hành động phản hồi MVP** (`static_default`, `tarpit_delay`, `mock_rich_output`, `early_terminate`), kèm `ensure_sandbox_only()`.
+- [x] **[C]** `static_policy.py` & `rule_policy.py`: baseline tĩnh và chính sách phản hồi dựa trên luật chuyên gia SOC.
+- [x] **[C]** `attacker_simulator.py`: dựng bộ mô phỏng kẻ tấn công và hàm phần thưởng (thông tin thu được trừ chi phí; ghi rõ giới hạn tham số giả định trong báo cáo).
+- [x] **[C]** `bandit_policy.py` & `run_policy_ablation.py`: triển khai Contextual Bandit (`Epsilon-Greedy` return-to-go), xuất `artifacts/metrics/policy_ablation.{csv,json}` và `policy_latency.json` (`rule p99=0.0002ms`, `bandit p99=0.039ms`).
 
 ### Module 5: `src/m5_sandbox_eval/` & `sandbox/` (SP3b & SP4 – Sandbox, Độ trễ & Analyst Utility)
 - [ ] **[C]** Dựng VM `t15-lab` cô lập mạng `host-only`, cài Cowrie sạch, chụp snapshot gốc (`sandbox/network_isolation/`).
@@ -61,7 +61,7 @@ Tài liệu này dùng để theo dõi tiến độ từng **Module (M1 → M5)*
 ## 3. Checklist Sản phẩm bắt buộc nộp môn NT522 (`deliverables/`)
 - [ ] Proposal 1 trang (`deliverables/proposal/`)
 - [ ] Báo cáo Milestone A & B (`deliverables/milestones/`)
-- [ ] Mã nguồn sạch + `configs/` + `requirements.txt` + `README.md` tái lập được
+- [x] Mã nguồn sạch + `configs/` + `requirements.txt` + `README.md` tái lập được (`78/78` unit tests pass)
 - [ ] Báo cáo cuối kỳ định dạng ACM tối đa 8 trang (`deliverables/report_acm/`)
 - [ ] Slide thuyết trình (`deliverables/slides/`)
 - [ ] Poster (`deliverables/poster/`)
