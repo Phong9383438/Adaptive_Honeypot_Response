@@ -1,0 +1,7 @@
+,pred_recon_scan,pred_brute_force,pred_malware_delivery,pred_automated_bot,pred_human_interactive,pred_llm_agent
+true_recon_scan,31,1,7,0,1,1
+true_brute_force,0,39,0,0,0,0
+true_malware_delivery,1,0,1,0,12,1
+true_automated_bot,0,0,28,6,5,6
+true_human_interactive,0,0,0,0,0,1
+true_llm_agent,0,0,0,0,0,0
