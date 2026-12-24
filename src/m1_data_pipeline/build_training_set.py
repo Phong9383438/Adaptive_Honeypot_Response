@@ -22,7 +22,8 @@ import pandas as pd
 
 
 def build_training_set(lab_parquet, honey_parquet, output, *, llm_cap: int = 400, seed: int = 42) -> pd.DataFrame:
-    lab = pd.read_parquet(lab_parquet)
+    lab_paths = [lab_parquet] if isinstance(lab_parquet, (str, Path)) else list(lab_parquet)
+    lab = pd.concat([pd.read_parquet(p) for p in lab_paths], ignore_index=True)
     lab = lab[lab["label_id"].notna()].copy()
     lab["src_ip_hash"] = "lab:" + lab["session_id"].astype(str)
 
@@ -40,7 +41,8 @@ def build_training_set(lab_parquet, honey_parquet, output, *, llm_cap: int = 400
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--lab", default="data/interim/sessions_parquet/lab_labeled.parquet")
+    p.add_argument("--lab", nargs="+", default=["data/interim/sessions_parquet/lab_labeled.parquet"],
+                   help="One or more labeled lab parquets (e.g. run01_static + run03_mirai).")
     p.add_argument("--honey", default="data/interim/sessions_parquet/honey_agent.parquet")
     p.add_argument("-o", "--output", default="data/interim/sessions_parquet/train_labeled.parquet")
     p.add_argument("--llm-cap", type=int, default=400)

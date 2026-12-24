@@ -1,0 +1,66 @@
+{
+  "model": "artifacts/models/v2/best_classifier.joblib",
+  "n": 141,
+  "present_classes": [
+    "recon_scan",
+    "brute_force",
+    "malware_delivery",
+    "automated_bot",
+    "human_interactive",
+    "llm_agent"
+  ],
+  "macro_f1_supported_classes": 0.481294,
+  "macro_f1_all_present_incl_zero_support": 0.401079,
+  "accuracy": 0.609929,
+  "per_class": [
+    {
+      "label_id": 0,
+      "label_name": "recon_scan",
+      "precision": 0.96875,
+      "recall": 0.756098,
+      "f1": 0.849315,
+      "support": 41
+    },
+    {
+      "label_id": 1,
+      "label_name": "brute_force",
+      "precision": 0.975,
+      "recall": 1.0,
+      "f1": 0.987342,
+      "support": 39
+    },
+    {
+      "label_id": 2,
+      "label_name": "malware_delivery",
+      "precision": 0.074074,
+      "recall": 0.133333,
+      "f1": 0.095238,
+      "support": 15
+    },
+    {
+      "label_id": 3,
+      "label_name": "automated_bot",
+      "precision": 1.0,
+      "recall": 0.311111,
+      "f1": 0.474576,
+      "support": 45
+    },
+    {
+      "label_id": 4,
+      "label_name": "human_interactive",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 1
+    },
+    {
+      "label_id": 5,
+      "label_name": "llm_agent",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0
+    }
+  ],
+  "note": "Independent test: real Kaggle Cowrie sessions, signature-diverse sample, labels by manual review (see review_labels.csv). Not used in training. Sample is NOT class-representative of the Internet."
+}

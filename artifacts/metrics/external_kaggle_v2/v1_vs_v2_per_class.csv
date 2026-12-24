@@ -1,0 +1,7 @@
+class,support_kaggle,v1_f1,v2_f1,v1_recall,v2_recall
+recon_scan,41,0.849315,0.849315,0.756098,0.756098
+brute_force,39,0.987342,0.987342,1.0,1.0
+malware_delivery,15,0.039216,0.095238,0.066667,0.133333
+automated_bot,45,0.235294,0.474576,0.133333,0.311111
+human_interactive,1,0.0,0.0,0.0,0.0
+llm_agent,0,0.0,0.0,0.0,0.0

@@ -1,0 +1,8 @@
+fam,count
+A seen: enable..cat /proc/mounts..tftp;wget,15
+B unseen: sh;shell;enable;system,9
+D seen: enable..ping; sh,9
+E unseen: /ip cloud print,5
+F unseen: lscpu script,3
+C unseen: start;enable;config terminal,3
+D2 seen-like: enable system shell sh (short),1

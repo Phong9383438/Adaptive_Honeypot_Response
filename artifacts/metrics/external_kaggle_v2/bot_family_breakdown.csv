@@ -1,0 +1,46 @@
+session_id,fam,v1_pred,v2_pred
+cowrie_kaggle:honeypot-south-africa:1767c90b337d,A seen: enable..cat /proc/mounts..tftp;wget,2,2
+cowrie_kaggle:cowrie-logs-172_234_178_211:320bec8c4e7c,A seen: enable..cat /proc/mounts..tftp;wget,3,3
+cowrie_kaggle:honeypot-korea:6f219d1a1abc,A seen: enable..cat /proc/mounts..tftp;wget,2,2
+cowrie_kaggle:cowrie-logs-139_162_38_249:54efd717ae65,A seen: enable..cat /proc/mounts..tftp;wget,2,2
+cowrie_kaggle:cowrie-logs-172_234_228_9:95228940661d,A seen: enable..cat /proc/mounts..tftp;wget,2,3
+cowrie_kaggle:honeypot-south-africa:cbf6c50f7766,A seen: enable..cat /proc/mounts..tftp;wget,2,2
+cowrie_kaggle:honeypot-south-africa:e3b54e6a7ea5,A seen: enable..cat /proc/mounts..tftp;wget,2,2
+cowrie_kaggle:cowrie-logs-139_162_38_249:642a796fb514,A seen: enable..cat /proc/mounts..tftp;wget,2,3
+cowrie_kaggle:honeypot-japan:1858c9ecf5df,A seen: enable..cat /proc/mounts..tftp;wget,3,3
+cowrie_kaggle:honeypot-australia:e2ad09f0253a,A seen: enable..cat /proc/mounts..tftp;wget,2,2
+cowrie_kaggle:honeypot-south-africa:50e7b10f1f7b,A seen: enable..cat /proc/mounts..tftp;wget,2,2
+cowrie_kaggle:cowrie-logs-172_234_178_211:280eeb42e91a,A seen: enable..cat /proc/mounts..tftp;wget,2,2
+cowrie_kaggle:cowrie-logs-172_234_178_211:62744047480c,A seen: enable..cat /proc/mounts..tftp;wget,2,3
+cowrie_kaggle:honeypot-australia:9e13423156fe,A seen: enable..cat /proc/mounts..tftp;wget,2,2
+cowrie_kaggle:cowrie-logs-172_234_228_9:49307dbc680e,A seen: enable..cat /proc/mounts..tftp;wget,2,3
+cowrie_kaggle:honeypot-korea:2af21a257cb4,F unseen: lscpu script,3,3
+cowrie_kaggle:honeypot-japan:5d87ed95abf5,E unseen: /ip cloud print,5,5
+cowrie_kaggle:cowrie-logs-45_79_13_34:2c26f01a1bcd,E unseen: /ip cloud print,5,5
+cowrie_kaggle:honeypot-korea:f343997274e1,C unseen: start;enable;config terminal,5,5
+cowrie_kaggle:cowrie-logs-45_79_13_34:54a61c370941,D2 seen-like: enable system shell sh (short),2,5
+cowrie_kaggle:honeypot-japan:ba6944980f4b,B unseen: sh;shell;enable;system,3,3
+cowrie_kaggle:cowrie-logs-172_234_178_211:6fd7aad8ffab,D seen: enable..ping; sh,2,2
+cowrie_kaggle:honeypot-korea:af651e75c201,E unseen: /ip cloud print,5,5
+cowrie_kaggle:cowrie-logs-45_79_13_34:dc78dedf4e9e,D seen: enable..ping; sh,2,3
+cowrie_kaggle:honeypot-korea:0ac063e4e6dd,C unseen: start;enable;config terminal,5,5
+cowrie_kaggle:cowrie-logs-172_234_228_9:6b9d8fd1105d,B unseen: sh;shell;enable;system,2,3
+cowrie_kaggle:cowrie-logs-139_162_38_249:cb348eae1bbc,B unseen: sh;shell;enable;system,4,4
+cowrie_kaggle:cowrie-logs-172_234_123_193:7c103fd0d667,C unseen: start;enable;config terminal,5,5
+cowrie_kaggle:cowrie-logs-139_162_38_249:9760b80b8d97,D seen: enable..ping; sh,2,2
+cowrie_kaggle:honeypot-korea:65cb5572bd18,F unseen: lscpu script,3,3
+cowrie_kaggle:honeypot-south-africa:105039914e6d,E unseen: /ip cloud print,4,4
+cowrie_kaggle:cowrie-logs-139_162_38_249:5119f33451b2,B unseen: sh;shell;enable;system,2,3
+cowrie_kaggle:cowrie-logs-45_79_13_34:6985ae9f028a,D seen: enable..ping; sh,2,2
+cowrie_kaggle:honeypot-south-africa:046effd7831c,D seen: enable..ping; sh,2,2
+cowrie_kaggle:cowrie-logs-45_79_13_34:f5f99602d724,B unseen: sh;shell;enable;system,2,3
+cowrie_kaggle:cowrie-logs-139_162_38_249:454305aad074,B unseen: sh;shell;enable;system,4,4
+cowrie_kaggle:cowrie-logs-172_234_178_211:848cbe5b0352,D seen: enable..ping; sh,2,2
+cowrie_kaggle:honeypot-australia:d14581ad9e31,F unseen: lscpu script,4,4
+cowrie_kaggle:honeypot-korea:3d6f54ba4f4c,E unseen: /ip cloud print,3,3
+cowrie_kaggle:cowrie-logs-172_234_123_193:5ac80815b492,B unseen: sh;shell;enable;system,2,2
+cowrie_kaggle:cowrie-logs-172_234_178_211:4463d6cebc98,D seen: enable..ping; sh,2,2
+cowrie_kaggle:honeypot-korea:8ff7231c8c86,D seen: enable..ping; sh,2,2
+cowrie_kaggle:cowrie-logs-172_234_123_193:b15eeb5f4cac,B unseen: sh;shell;enable;system,2,4
+cowrie_kaggle:cowrie-logs-139_162_38_249:b18ce9c5b7c2,B unseen: sh;shell;enable;system,4,4
+cowrie_kaggle:cowrie-logs-45_79_13_34:fc1ba046173c,D seen: enable..ping; sh,2,2
