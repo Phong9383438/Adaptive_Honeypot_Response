@@ -12,8 +12,15 @@
   python -m src.m5_sandbox_eval.lab_traffic_gen.generator --dry-run --per-scenario 40
   # -> data/raw/lab_labeled/cowrie_lab.jsonl + session_labels.json (đưa vào parse_sessions(session_labels=...))
   ```
-- `latency_benchmark.py`: Đo độ trễ suy luận và độ trễ phản hồi SSH end-to-end (`p50`, `p95`, `p99`) giữa bản tĩnh và bản thích ứng.
-- `analyst_utility.py`: Tính toán tự động 4 chỉ số Analyst Utility từ log thu được sau thực nghiệm đối chứng.
+- **`latency_benchmark.py`** *(đã xong)*: đo độ trễ suy luận (parse + classifier + policy) trên từng lệnh của log, p50/p95/p99 cho `static`/`rule`/`bandit`; độ trễ SSH end-to-end nhập từ file JSON do C đo trong VM (`--e2e-static`, `--e2e-adaptive`).
+  ```powershell
+  python -m src.m5_sandbox_eval.latency_benchmark --log data/raw/lab_labeled/cowrie_lab.jsonl
+  ```
+- **`analyst_utility.py`** *(đã xong)*: 4 chỉ số (`session_engagement`, `unique_iocs`, `mitre_coverage`, `manual_review_workload`) cho từng điều kiện và bảng so sánh static vs adaptive. Ánh xạ MITRE là bảng regex nhỏ trong file. **Lưu ý:** 3 chỉ số đầu chỉ khác nhau giữa hai điều kiện khi có 2 lần chạy Cowrie thật riêng biệt; replay offline trên cùng một log chỉ cho thấy khối lượng review.
+  ```powershell
+  python -m src.m5_sandbox_eval.analyst_utility --static-log A.jsonl --adaptive-log B.jsonl `
+    --labels data/raw/lab_labeled/session_labels.json --policy rule
+  ```
 
 ## Cách Khánh (C) gọi `DecisionEngine` trong Python hoặc CLI
 
