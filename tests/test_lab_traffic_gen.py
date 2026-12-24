@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import copy
 import json
+import random
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from src.common.config import default_config
 from src.common.taxonomy import label_to_id
@@ -18,6 +20,7 @@ from src.m5_sandbox_eval.lab_traffic_gen.generator import (
     write_outputs,
 )
 from src.m5_sandbox_eval.lab_traffic_gen.safety import LabSafetyError, ensure_in_lab
+from src.m5_sandbox_eval.lab_traffic_gen.scenarios import SCENARIOS
 from src.m5_sandbox_eval.lab_traffic_gen.transports import DryRunTransport, SSHTransport
 
 CFG = default_config()
@@ -42,9 +45,28 @@ class SafetyTests(unittest.TestCase):
         with self.assertRaises(LabSafetyError):
             SSHTransport(cfg)
 
-    def test_ssh_mode_not_implemented_yet(self):
-        with self.assertRaises(NotImplementedError):
-            generate(SSHTransport(CFG), cfg=CFG, sessions_per_scenario=1)
+    def test_ssh_refuses_outside_target_before_opening_any_socket(self):
+        cfg = copy.deepcopy(CFG)
+        with mock.patch("socket.create_connection") as conn:
+            cfg["lab"]["honeypot_host"] = "8.8.8.8"
+            with self.assertRaises(LabSafetyError):
+                SSHTransport(cfg)
+            tr = SSHTransport(CFG)
+            tr.host = "10.1.2.3"  # tampered after construction: still gated in _connect
+            with self.assertRaises(LabSafetyError):
+                tr.run_session(SCENARIOS["recon_scan"](random.Random(1)),
+                               session_id="x", src_ip="192.168.56.101", start=None)
+            conn.assert_not_called()
+
+    def test_ssh_drops_connection_when_peer_or_source_leaves_lab(self):
+        fake = mock.MagicMock()
+        fake.getpeername.return_value = ("192.168.56.10", 2222)
+        fake.getsockname.return_value = ("10.0.0.7", 51000)  # route left the host-only NIC
+        with mock.patch("socket.create_connection", return_value=fake):
+            with self.assertRaises(LabSafetyError):
+                SSHTransport(CFG).run_session(SCENARIOS["recon_scan"](random.Random(1)),
+                                              session_id="x", src_ip="192.168.56.101", start=None)
+        fake.close.assert_called_once()
 
 
 class DryRunTests(unittest.TestCase):

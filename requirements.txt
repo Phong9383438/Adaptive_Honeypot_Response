@@ -10,7 +10,7 @@ xgboost==3.4.1
 joblib==1.6.0
 scipy==1.18.1
 pytest==9.2.0
+paramiko==5.1.0   # real-SSH lab traffic generator (M5)
 
 # Install later when needed (not installed in .venv yet):
 # matplotlib   -> figures for the report (SP2/SP4)
-# paramiko     -> SSH traffic generator and latency probe (sandbox, C)

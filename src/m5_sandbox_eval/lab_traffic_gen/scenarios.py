@@ -46,7 +46,11 @@ class SessionPlan:
 
 
 _USERS = ["root", "admin", "ubuntu", "pi", "user", "test"]
-_PASSWORDS = ["123456", "password", "admin", "root", "toor", "1234", "letmein", "qwerty"]
+# Passwords that must be ACCEPTED by the lab honeypot (avoid Cowrie's default-denied root/root, root/123456).
+_PASSWORDS = ["password", "admin", "toor", "1234", "letmein", "qwerty", "changeme", "welcome1"]
+# Brute-force passwords carry this marker; sandbox/cowrie_static/userdb.txt denies them so the
+# login really fails in a real Cowrie run (otherwise Cowrie's default userdb would accept them).
+BRUTE_FORCE_PW_PREFIX = "bf-"
 
 
 def _hex(rng: random.Random, n: int = 64) -> str:
@@ -65,9 +69,10 @@ def recon_scan(rng: random.Random) -> SessionPlan:
 def brute_force(rng: random.Random) -> SessionPlan:
     """Credential stuffing: >=3 failed logins, never gets a shell."""
     plan = SessionPlan("brute_force", "brute_force")
+    user = rng.choice(_USERS)  # one username per connection (hydra -l user -P list), many passwords
     for _ in range(rng.randint(4, 9)):
         plan.logins.append(
-            LoginAttempt(rng.choice(_USERS), rng.choice(_PASSWORDS) + str(rng.randint(0, 99)), False,
+            LoginAttempt(user, BRUTE_FORCE_PW_PREFIX + rng.choice(_PASSWORDS) + str(rng.randint(0, 99)), False,
                          round(rng.uniform(0.3, 1.2), 3))
         )
     return plan

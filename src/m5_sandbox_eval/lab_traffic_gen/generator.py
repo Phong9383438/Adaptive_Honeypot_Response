@@ -16,9 +16,16 @@ from src.common.config import default_config, get_seed
 from src.common.taxonomy import label_to_id
 from src.m5_sandbox_eval.lab_traffic_gen.safety import validate_lab_config
 from src.m5_sandbox_eval.lab_traffic_gen.scenarios import SCENARIOS
-from src.m5_sandbox_eval.lab_traffic_gen.transports import DryRunTransport, SSHTransport, Transport
+from src.m5_sandbox_eval.lab_traffic_gen.transports import (
+    DryRunTransport,
+    SSHTransport,
+    Transport,
+    join_labels,
+)
 
 EVENTS_FILE = "cowrie_lab.jsonl"
+INDEX_FILE = "ssh_session_index.json"      # client-side record of every real SSH session
+LATENCY_FILE = "ssh_latency_ms.json"       # per-command response times (ms) -> latency_benchmark --e2e-*
 LABELS_FILE = "session_labels.json"  # raw session id -> class name (feeds parse_sessions(session_labels=))
 START_TIME = datetime(2026, 11, 1, 9, 0, 0, tzinfo=timezone.utc)
 
@@ -67,13 +74,27 @@ def write_outputs(events: list[dict[str, Any]], labels: dict[str, str], out_dir:
     return ev_path, lb_path
 
 
+def write_ssh_outputs(records: list[dict[str, Any]], out_dir: str | Path) -> tuple[Path, Path]:
+    """Persist the client-side SSH records and the per-command latency list."""
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    idx, lat = out / INDEX_FILE, out / LATENCY_FILE
+    idx.write_text(json.dumps(records, indent=2), encoding="utf-8")
+    ms = [c["ms"] for r in records for c in r["commands"] if c["kind"] == "shell" and c["ms"] is not None]
+    lat.write_text(json.dumps(ms), encoding="utf-8")
+    return idx, lat
+
+
 def _build_cli() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Generate labeled attack sessions for the t15-lab sandbox.")
     mode = p.add_mutually_exclusive_group(required=True)
     mode.add_argument("--dry-run", action="store_true", help="Write synthetic Cowrie JSONL; no network.")
-    mode.add_argument("--ssh", action="store_true", help="Send real SSH sessions to Cowrie in t15-lab (not yet implemented).")
+    mode.add_argument("--ssh", action="store_true", help="Send real SSH sessions to Cowrie in t15-lab.")
+    mode.add_argument("--join", metavar="COWRIE_JSON", help="After an --ssh run: label Cowrie's own log "
+                      "using the saved session index -> session_labels.json.")
     p.add_argument("--per-scenario", type=int, default=None)
     p.add_argument("--seed", type=int, default=None)
+    p.add_argument("--time-scale", type=float, default=1.0, help="--ssh: multiply think-time (0 = no waiting).")
     p.add_argument("--out", default=None, help="Output dir (default: lab.output_dir).")
     return p
 
@@ -81,9 +102,25 @@ def _build_cli() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> None:
     args = _build_cli().parse_args(argv)
     cfg = default_config()
-    transport: Transport = DryRunTransport(cfg) if args.dry_run else SSHTransport(cfg)
-    events, labels = generate(transport, cfg=cfg, sessions_per_scenario=args.per_scenario, seed=args.seed)
-    ev_path, lb_path = write_outputs(events, labels, args.out or cfg["lab"]["output_dir"])
+    out_dir = args.out or cfg["lab"]["output_dir"]
+    if args.join:
+        from src.m5_sandbox_eval.latency_benchmark import load_sessions
+
+        records = json.loads((Path(out_dir) / INDEX_FILE).read_text(encoding="utf-8"))
+        events = [e for evs in load_sessions(args.join).values() for e in evs]
+        labels, unmatched = join_labels(events, records)
+        (Path(out_dir) / LABELS_FILE).write_text(json.dumps(labels, indent=2, sort_keys=True), encoding="utf-8")
+        print(f"{len(labels)} Cowrie sessions labeled, {unmatched} client sessions unmatched -> {Path(out_dir) / LABELS_FILE}")
+        return
+    if args.ssh:
+        transport: Transport = SSHTransport(cfg, time_scale=args.time_scale)
+        generate(transport, cfg=cfg, sessions_per_scenario=args.per_scenario, seed=args.seed)
+        idx, lat = write_ssh_outputs(transport.client_records, out_dir)
+        print(f"{len(transport.client_records)} real SSH sessions -> {idx}\nlatency samples -> {lat}\n"
+              f"Next: copy Cowrie's cowrie.json out of the VM, then run with --join <that file>.")
+        return
+    events, labels = generate(DryRunTransport(cfg), cfg=cfg, sessions_per_scenario=args.per_scenario, seed=args.seed)
+    ev_path, lb_path = write_outputs(events, labels, out_dir)
     print(f"{len(labels)} sessions, {len(events)} events -> {ev_path} (labels: {lb_path})")
 
 

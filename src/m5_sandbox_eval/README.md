@@ -11,7 +11,14 @@
   ```powershell
   python -m src.m5_sandbox_eval.lab_traffic_gen.generator --dry-run --per-scenario 40
   # -> data/raw/lab_labeled/cowrie_lab.jsonl + session_labels.json (đưa vào parse_sessions(session_labels=...))
+
+  # Chế độ thật (sau khi dựng VM, xem sandbox/network_isolation/README.md):
+  python -m src.m5_sandbox_eval.lab_traffic_gen.generator --ssh --per-scenario 40
+  #   -> ssh_session_index.json + ssh_latency_ms.json (đưa vào latency_benchmark --e2e-*)
+  python -m src.m5_sandbox_eval.lab_traffic_gen.generator --join <cowrie.json lấy từ VM>
+  #   -> session_labels.json (khớp phiên Cowrie với nhãn qua IP + cổng nguồn)
   ```
+  `SSHTransport` chỉ kết nối tới `lab.honeypot_host`; đích, IP đối đầu và IP nguồn đều bị kiểm tra thuộc `lab.network_cidr` trước khi xác thực.
 - **`latency_benchmark.py`** *(đã xong)*: đo độ trễ suy luận (parse + classifier + policy) trên từng lệnh của log, p50/p95/p99 cho `static`/`rule`/`bandit`; độ trễ SSH end-to-end nhập từ file JSON do C đo trong VM (`--e2e-static`, `--e2e-adaptive`).
   ```powershell
   python -m src.m5_sandbox_eval.latency_benchmark --log data/raw/lab_labeled/cowrie_lab.jsonl

@@ -1,0 +1,6 @@
+# Lab userdb for Cowrie (copy to etc/userdb.txt in the t15-lab VM).
+# Format: username:x:password   '*' = any, '!' = deny, /.../ = regex (verify against your Cowrie version's docs).
+# Rules are evaluated in order. Brute-force scenarios use passwords starting with "bf-" and must FAIL;
+# every other login (the recon / bot / human / download scenarios) must succeed.
+*:x:!/^bf-/
+*:x:*
