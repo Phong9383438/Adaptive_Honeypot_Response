@@ -1,6 +1,6 @@
 # Đề xuất gắn `DecisionEngine` vào Cowrie (bản thích ứng)
 
-**Trạng thái:** đề xuất để chốt với Phong (A) trước khi viết code. Chưa có dòng code hook nào.
+**Trạng thái:** đã triển khai phương án này (2026-12-24, không chờ A xác nhận): xem [`README.md`](README.md), `t15adaptive.py`, `decision_sidecar.py`. Khác đề xuất ban đầu: hook là output plugin của Cowrie (không sửa mã Cowrie), sidecar chạy trên **host** qua TCP host-only (VM không có Internet), quyết định ở **mỗi lệnh** (phương án (a)), `tarpit_delay_sec = 1.5`, timeout 50 ms. Mã Cowrie đã đối chiếu với commit `d203e8e5` (`protocol.py`, `events.py`).
 **Cảnh báo kiểm chứng:** tên lớp/hàm của Cowrie bên dưới là theo hiểu biết về cấu trúc Cowrie (Twisted), **chưa đối chiếu với bản đã cài trong VM**. Việc đầu tiên khi có VM là đọc `src/cowrie/shell/protocol.py` và `command.py` của đúng commit đã chọn.
 
 ## 1. Ràng buộc
