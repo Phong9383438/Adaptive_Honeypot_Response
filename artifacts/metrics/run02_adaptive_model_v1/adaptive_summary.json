@@ -1,0 +1,113 @@
+{
+  "run": "run02_adaptive",
+  "condition": "adaptive: rule policy, official model (LR balanced), guard early_terminate>=3 commands, TCP_NODELAY on",
+  "n_sessions": 200,
+  "seed": 42,
+  "time_scale": 0.2,
+  "per_scenario": 40,
+  "decisions": {
+    "n": 753,
+    "by_action": {
+      "static_default": 381,
+      "tarpit_delay": 40,
+      "mock_rich_output": 332
+    },
+    "guard_downgrades": 184,
+    "failopen": 0,
+    "by_scenario": {
+      "recon_scan": {
+        "static_default/recon_scan": 59
+      },
+      "malware_download": {
+        "static_default/recon_scan": 64,
+        "static_default/malware_delivery": 95,
+        "static_default/automated_bot": 1
+      },
+      "bot_script": {
+        "static_default/recon_scan": 80,
+        "tarpit_delay/automated_bot": 40,
+        "mock_rich_output/human_interactive": 81,
+        "static_default/automated_bot": 4
+      },
+      "human_typing": {
+        "static_default/human_interactive": 49,
+        "mock_rich_output/human_interactive": 243,
+        "static_default/recon_scan": 19,
+        "static_default/llm_agent": 10,
+        "mock_rich_output/llm_agent": 8
+      }
+    }
+  },
+  "hook_overhead_ms": {
+    "sidecar_rtt": {
+      "p50": 3.34,
+      "p95": 3.74,
+      "p99": 4.054
+    },
+    "engine_p50": 2.0
+  },
+  "t15_timing_ms": {
+    "queue_ms": {
+      "p50": 0.031,
+      "p95": 0.054,
+      "p99": 0.172
+    },
+    "sidecar_rtt_ms": {
+      "p50": 3.34,
+      "p95": 3.74,
+      "p99": 4.054
+    },
+    "orig_ms": {
+      "p50": 1.076,
+      "p95": 4.312,
+      "p99": 5.354
+    }
+  },
+  "client_ssh_ms_by_scenario": {
+    "static_run01": {
+      "recon_scan": {
+        "n": 59,
+        "p50": 3.861,
+        "p95": 10.108
+      },
+      "malware_download": {
+        "n": 160,
+        "p50": 4.275,
+        "p95": 7.206
+      },
+      "bot_script": {
+        "n": 205,
+        "p50": 8.49,
+        "p95": 11.71
+      },
+      "human_typing": {
+        "n": 289,
+        "p50": 3.915,
+        "p95": 12.029
+      }
+    },
+    "adaptive_run02": {
+      "recon_scan": {
+        "n": 59,
+        "p50": 7.002,
+        "p95": 12.363
+      },
+      "malware_download": {
+        "n": 160,
+        "p50": 7.065,
+        "p95": 8.614
+      },
+      "bot_script": {
+        "n": 205,
+        "p50": 10.952,
+        "p95": 1511.567
+      },
+      "human_typing": {
+        "n": 289,
+        "p50": 6.896,
+        "p95": 9.529
+      }
+    }
+  },
+  "note": "hook_total_ms p95 ~1507 ms comes from the 40 tarpit_delay decisions (1.5 s deliberate). sessions_needing_review in analyst_utility.json is computed by offline replay of the policy over whole sessions, not from the hook's live actions (live run had 0 early_terminate)."
+}

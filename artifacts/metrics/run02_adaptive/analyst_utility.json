@@ -44,7 +44,7 @@
   "adaptive": {
     "session_engagement": {
       "n_watch_sessions": 80,
-      "mean_duration_sec": 4.576,
+      "mean_duration_sec": 4.579,
       "mean_valid_commands": 6.112,
       "total_valid_commands_all": 753
     },
@@ -86,8 +86,8 @@
   "comparison": {
     "mean_duration_sec": {
       "static": 4.567,
-      "adaptive": 4.576,
-      "delta": 0.009
+      "adaptive": 4.579,
+      "delta": 0.012
     },
     "mean_valid_commands": {
       "static": 6.112,

@@ -46,7 +46,8 @@ Kiểm tra bổ sung bằng tay (nên làm một lần):
 | `run01_static` | static, 40 phiên/kịch bản (200 phiên), `--time-scale 0.2` | 2026-12-24 ~17:58 UTC (restore `s2`) | 42 | 200/200 phiên khớp nhãn, 0 không khớp, 0 mismatch đăng nhập; `malware_download` có `file_download.failed` (mục G). Dữ liệu: `data/raw/lab_labeled/run01_static/` (gitignore) |
 | `run02_adaptive_dev` | adaptive (hook `t15adaptive` + sidecar `rule`, model `_dev`; thư mục cũ `run02_adaptive`), 200 phiên, `--time-scale 0.2` | 2026-12-24 ~18:44 UTC (snapshot `s3-adaptive-hook`, Cowrie dọn log + restart) | 42 | 200/200 khớp nhãn, 0 mismatch; 160 quyết định, **100% `early_terminate`** (dự đoán `recon_scan`), 0 fail-open. Dữ liệu: `data/raw/lab_labeled/run02_adaptive_dev/` (gitignore) |
 | `run02_adaptive_first_official` | adaptive (model chính thức, chưa có guard, chưa NODELAY; mục J) |  2026-12-24 ~22:13 UTC | 42 | xem mục J; dữ liệu `run02_adaptive_first_official/` (gitignore) |
-| `run02_adaptive` | adaptive (hook + sidecar `rule`, **model chính thức** LR balanced, guard >=3 lệnh, TCP_NODELAY; mục K), 200 phiên, `--time-scale 0.2` | 2026-12-24 ~23:01 UTC (restore `s3-adaptive-hook` bằng `vmrun`, cài hook mới, Cowrie dọn log + restart) | 42 | 200/200 khớp nhãn, 0 mismatch; 753 quyết định, 0 fail-open. Dữ liệu: `data/raw/lab_labeled/run02_adaptive/` (gitignore) |
+| `run02_adaptive_model_v1` | adaptive, model v1 (guard + NODELAY; mục K; thư mục cũ `run02_adaptive`) | 2026-12-24 ~23:01 UTC | 42 | xem mục K |
+| `run02_adaptive` | adaptive, **model v2** (lab + `run03_mirai` + Honey for the Agent), guard >=3 lệnh, TCP_NODELAY (mục L) | 2026-12-25 (restore `s3-adaptive-hook`, hook mới, Cowrie dọn log) | 42 | 200/200 khớp nhãn, 0 mismatch; 753 quyết định, 0 fail-open. Dữ liệu `data/raw/lab_labeled/run02_adaptive/` (gitignore) |
 | | | | | |
 
 ## E. Ghi chú lệch so với tài liệu (Cowrie `d203e8e5`)
@@ -124,3 +125,19 @@ Số liệu ở `artifacts/metrics/run02_adaptive/`. Model chính thức (LR bal
 - **Latency (nguyên nhân ~46 ms đã khắc phục):** `human_typing` client p50 6,9 / p95 9,5 ms (static 3,9 / 12,0), chênh ~3 ms đúng bằng RTT sidecar (p50 3,34 / p95 3,74 / p99 4,05 ms; hook `queue_ms` p50 0,03; `orig_ms` p50 1,08). Với chạy trước (không NODELAY) là 49,7 ms; nên nguyên nhân gần như chắc chắn là Nagle/delayed ACK. Chưa tách được ảnh hưởng riêng của NODELAY ở sidecar và ở SSH vì bật cùng lúc.
 - `bot_script` p95 1511 ms = 40 phiên `tarpit_delay` (1,5 s chủ ý), không phải lỗi.
 - Hạn chế: số liệu còn trong phân phối; `early_terminate` chưa được thực thi trong run này nên 4 chỉ số không đo được lợi ích lọc recon.
+
+## L. `run02_adaptive` với model v2 (cùng seed 42, guard, TCP_NODELAY)
+Số liệu ở `artifacts/metrics/run02_adaptive/`; bản model v1 ở `run02_adaptive_model_v1/`.
+
+| Chỉ số (200 phiên) | static | adaptive v2 | delta |
+|---|---|---|---|
+| Thời lượng phiên TB (s) | 4,567 | 4,579 | +0,012 |
+| Lệnh hợp lệ TB / phiên | 6,112 | 6,112 | 0 |
+| IoC duy nhất | 292 | 292 | 0 |
+| Kỹ thuật MITRE | 11 | 11 | 0 |
+| Phiên cần analyst xem lại (replay offline) | 200 | 160 | -40 |
+
+- 753 quyết định, 0 fail-open, 0 `early_terminate`: `static_default` 397, `mock_rich_output` 316, `tarpit_delay` 40 (bot, đúng lớp), guard hạ cấp 194. So với model v1 (381/332/40): gần như không đổi vì kịch bản của `run02` là 5 kịch bản gốc, không có Mirai.
+- Quyết định theo kịch bản: `malware_download` 113/160 lệnh nhận đúng `malware_delivery` (v1: 95); `bot_script` 81 lệnh vẫn bị đoán `recon_scan` ở lệnh đầu (guard giữ lại), 40 lệnh `automated_bot` -> `tarpit_delay`; `human_typing` chủ yếu `human_interactive` (232+39), 32 `recon_scan`, 18 `llm_agent`.
+- Hook: RTT p50 3,35 / p95 3,80 / p99 4,23 ms, suy luận p50 2,01 ms. Latency client `human_typing` p50 6,9 / p95 11,2 ms (static 3,9 / 12,0).
+- Kết luận: model v2 không làm đổi kết quả trên lab 5 kịch bản; lợi ích của v2 nằm ở dữ liệu thật (mục tracker M3), không phải ở số liệu `run02`.
