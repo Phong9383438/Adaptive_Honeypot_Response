@@ -119,3 +119,22 @@ bandit:
   eval_episodes: 3000            # evaluation uses seed+1 (never the training stream)
   robustness_accuracy: [0.60, 0.75, 0.85, 1.00]   # classifier_accuracy sweep for ablation
   latency_calls: 20000
+
+# Lab traffic generator (M5, SP3b). Network safety gate: every source/target address of
+# generated traffic MUST fall inside lab.network_cidr (the VMware host-only subnet of t15-lab).
+lab:
+  name: "t15-lab"
+  network_cidr: "192.168.56.0/24"   # host-only subnet; nothing outside it is ever contacted
+  honeypot_host: "192.168.56.10"    # Cowrie VM (target of real-SSH mode)
+  honeypot_ssh_port: 2222           # Cowrie's default SSH listener
+  attacker_hosts: ["192.168.56.101", "192.168.56.102", "192.168.56.103", "192.168.56.104", "192.168.56.105"]
+  sensor_name: "t15-lab"
+  output_dir: "data/raw/lab_labeled"
+  sessions_per_scenario: 40
+  # scenario name -> taxonomy class name (llm_agent comes from Honey for the Agent, not generated here)
+  scenario_labels:
+    recon_scan: "recon_scan"
+    brute_force: "brute_force"
+    malware_download: "malware_delivery"
+    bot_script: "automated_bot"
+    human_typing: "human_interactive"
