@@ -63,7 +63,7 @@ Tài liệu này dùng để theo dõi tiến độ từng **Module (M1 → M5)*
 - [ ] Proposal 1 trang (`deliverables/proposal/`)
 - [ ] Báo cáo Milestone A & B (`deliverables/milestones/`)
 - [x] Mã nguồn sạch + `configs/` + `requirements.txt` + `README.md` tái lập được (`78/78` unit tests pass)
-- [ ] Báo cáo cuối kỳ định dạng ACM tối đa 8 trang (`deliverables/report_acm/`)
+- [ ] Báo cáo cuối kỳ định dạng ACM tối đa 8 trang (`deliverables/report_acm/`) *(C đã soạn khung nháp chương Đánh giá thực nghiệm: `deliverables/report_acm/05_evaluation.md`, còn các mục [TODO] cần B/A)*
 - [ ] Slide thuyết trình (`deliverables/slides/`)
 - [ ] Poster (`deliverables/poster/`)
 - [ ] Demo tái lập được (`notebooks/05_end_to_end_demo.ipynb` & `deliverables/demo/`)
