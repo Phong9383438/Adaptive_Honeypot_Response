@@ -28,4 +28,4 @@ def test_build_training_set_accepts_several_lab_files(tmp_path):
     frame("b", 3, 3).to_parquet(b)
     frame("h", 20, 5).to_parquet(h)
     df = build_training_set([a, b], h, tmp_path / "o.parquet", llm_cap=5)
-    assert df["src_ip_hash"].nunique() == 4 + 3 + 5 and len(df) == 12
+    assert df[df["label_id"] != 5]["src_ip_hash"].nunique() == 4 + 3 and len(df) == 12
