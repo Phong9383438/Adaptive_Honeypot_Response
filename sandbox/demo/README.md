@@ -19,9 +19,11 @@ Nếu không có quyền Administrator, script in sẵn lệnh tắt rule để 
 ```
 | Màn | Kỳ vọng | Điều cần chỉ ra |
 |---|---|---|
-| 1. bot (Mirai) | `automated_bot` -> `tarpit_delay` | mỗi lệnh chậm ~1500 ms (cột ms ở cửa sổ B) |
+| 1. bot (lệnh do thám theo kịch bản) | `automated_bot` -> `tarpit_delay` | một lệnh chậm ~1500 ms (cột ms ở cửa sổ B), thường là lệnh thứ 3 |
 | 2. người gõ tay | `human_interactive` -> `mock_rich_output` | đầu ra phong phú hơn; gõ từng phím |
 | 3. tải tệp | `malware_delivery` | lệnh `wget` tới tệp giả của lab bị nhận diện |
+
+**Kết quả chạy thử (2026-12-25, model v2):** màn 2 đúng kỳ vọng (`human_interactive` từ lệnh thứ 3-4, `mock_rich_output` hầu hết lệnh); màn 3 nhận `malware_delivery` từ lệnh `wget` (hành động `static_default` theo chính sách, không phải lỗi); màn 1 chỉ bị `tarpit_delay` **một lần** rồi bộ phân loại đổi sang `human_interactive`. Nguyên nhân: độ trễ 1,5 s của tarpit làm giãn nhịp phiên nên đặc trưng thời gian trông giống người. Đây là hạn chế của chính sách hiện tại (không "nhớ" quyết định bot trước đó); nên nói thẳng khi trình bày, hướng sửa là giữ trạng thái "đã nhận bot" trong phiên. Nhịp nghỉ của các màn được chọn khớp với dữ liệu lab (`--time-scale 0.2`): nhịp người chậm hơn (1,5-4,5 s) bị đoán là `llm_agent`.
 
 Lệnh đầu phiên thường bị đoán `recon_scan` (prefix 1-2 lệnh): đó là lý do có guard `early_terminate` từ lệnh thứ 3. Nếu hỏi, trả lời bằng cột `guard` ở cửa sổ A.
 

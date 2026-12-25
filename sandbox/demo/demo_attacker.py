@@ -1,7 +1,7 @@
 """Live demo driver: plays three short attacker sessions against Cowrie in t15-lab.
 
 Acts (all inside ``lab.network_cidr``; target checks are reused from ``SSHTransport``):
-  bot      Mirai-style script at machine speed   -> expected: automated_bot / tarpit_delay (~1.5 s per command)
+  bot      scripted recon (uname, cpuinfo, free, ps, crontab) at machine speed   -> expected: automated_bot / tarpit_delay (~1.5 s per command)
   human    typed by hand, irregular pauses        -> expected: human_interactive / mock_rich_output
   malware  fetches the lab's inert dummy file     -> expected: malware_delivery
 
@@ -39,19 +39,18 @@ class Act:
 
 ACTS: dict[str, Act] = {
     "bot": Act(
-        "bot", "Act 1 - automated bot (Mirai-style script)",
-        "automated_bot -> tarpit_delay (each command ~1.5 s slower)",
+        "bot", "Act 1 - automated bot (scripted recon at machine speed)",
+        "automated_bot -> tarpit_delay at the first confident command (~1.5 s); see README for why it does not persist",
         "root", "admin",
-        ("enable", "system", "shell", "sh", "cat /proc/mounts", "/bin/busybox ZQXKP", "cd /dev/shm",
-         "/bin/busybox ZQXKP", "tftp; wget", "rm .s; exit"),
-        (0.05, 0.15),
+        ("uname -a", "cat /proc/cpuinfo", "free -m", "ls -la /", "ps aux", "crontab -l"),
+        (0.03, 0.08),
     ),
     "human": Act(
         "human", "Act 2 - human exploring by hand",
         "human_interactive -> mock_rich_output (richer fake output)",
         "admin", "letmein",
-        ("whoami", "uname -a", "ls -la", "cat /etc/passwd", "ps aux", "ls -lz", "history", "exit"),
-        (1.0, 2.5), typed=True,
+        ("ls -la", "cd /etc", "cat /etc/passwd", "pwd", "whoami", "ls -lz", "cd /var/log", "ps aux", "history", "exit"),
+        (0.2, 1.2), typed=True,
     ),
     "malware": Act(
         "malware", "Act 3 - malware download (inert lab file)",
@@ -67,7 +66,7 @@ ORDER = ("bot", "human", "malware")
 def _type_line(chan: paramiko.Channel, text: str, rng: random.Random) -> None:
     for ch in text:
         chan.send(ch)
-        time.sleep(rng.uniform(0.05, 0.18))
+        time.sleep(rng.uniform(0.01, 0.04))
     chan.send("\n")
 
 

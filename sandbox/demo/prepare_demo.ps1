@@ -49,7 +49,8 @@ rm -f var/log/cowrie/cowrie.json* var/log/cowrie/cowrie.log* var/lib/cowrie/down
 cowrie start >/dev/null 2>&1
 sleep 3; cowrie status
 '@
-($bash -replace "`r", '') | ssh $vm 'sudo -u cowrie bash -s'
+$b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(($bash -replace "`r", '')))
+ssh $vm "echo $b64 | base64 -d | sudo -u cowrie bash -s"
 
 if ($Mode -eq 'adaptive') {
   Write-Host "[5/5] Firewall + sidecar ..."
