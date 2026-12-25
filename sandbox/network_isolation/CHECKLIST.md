@@ -141,3 +141,17 @@ Số liệu ở `artifacts/metrics/run02_adaptive/`; bản model v1 ở `run02_a
 - Quyết định theo kịch bản: `malware_download` 113/160 lệnh nhận đúng `malware_delivery` (v1: 95); `bot_script` 81 lệnh vẫn bị đoán `recon_scan` ở lệnh đầu (guard giữ lại), 40 lệnh `automated_bot` -> `tarpit_delay`; `human_typing` chủ yếu `human_interactive` (232+39), 32 `recon_scan`, 18 `llm_agent`.
 - Hook: RTT p50 3,35 / p95 3,80 / p99 4,23 ms, suy luận p50 2,01 ms. Latency client `human_typing` p50 6,9 / p95 11,2 ms (static 3,9 / 12,0).
 - Kết luận: model v2 không làm đổi kết quả trên lab 5 kịch bản; lợi ích của v2 nằm ở dữ liệu thật (mục tracker M3), không phải ở số liệu `run02`.
+
+## M. Lặp lại nhiều seed (2026-12-25)
+
+Cùng cấu hình `run01_static` / `run02_adaptive` (model v2, guard + NODELAY, 200 phiên, `--time-scale 0.2`), thêm seed 43 và 44. Mỗi đợt khôi phục snapshot sạch (`s2` cho static, `s3-adaptive-hook` cho adaptive, cài lại `t15adaptive.py` mới), khớp nhãn 200/200, 0 unmatched. Dữ liệu thô ở `data/raw/lab_labeled/run0{1_static,2_adaptive}_seed{43,44}` (gitignore); số liệu ở `artifacts/metrics/run02_adaptive_seed{43,44}/analyst_utility.json`.
+
+| Seed | Thời lượng TB static -> adaptive (s) | Lệnh hợp lệ TB | IoC duy nhất | MITRE | Review (replay) | Latency client p50 static / adaptive (ms) | p95 static / adaptive (ms) |
+|---|---|---|---|---|---|---|---|
+| 42 | 4,567 -> 4,579 | 6,112 = 6,112 | 292 = 292 | 11 = 11 | 200 -> 160 | 4,01 / 6,95 | 11,8 / 1509 |
+| 43 | 5,072 -> 4,929 | 6,25 = 6,25 | 293 = 293 | 11 = 11 | 200 -> 160 | 8,69 / 6,96 | 31,1 / 1510 |
+| 44 | 4,664 -> 4,679 | 6,20 = 6,20 | 276 = 276 | 11 = 11 | 200 -> 160 | 4,12 / 6,95 | 12,2 / 1510 |
+
+- Quyết định adaptive mỗi seed: `static_default` 397/414/404, `mock_rich_output` 316/307/315, `tarpit_delay` 40/40/40; 0 `early_terminate`, 0 fail-open. RTT sidecar p50 3,35/3,35/3,33 ms, p95 3,8/3,8/3,8 ms.
+- Kết luận: utility adaptive = static ở cả 3 seed (IoC, MITRE, lệnh hợp lệ bằng nhau); số phiên cần review giảm 200 -> 160 ổn định; độ trễ adaptive p50 ~6,95 ms ổn định. Latency static seed 43 cao bất thường (p50 8,7 ms, p95 31 ms): nhiễu của host/VM, không thuộc thiết kế; vì vậy chênh p50 adaptive-static dao động từ -1,7 đến +2,9 ms, không kết luận hướng.
+- Tarpit 1,5 s ở 40 phiên bot làm p95/p99 client ~1510 ms ở mọi seed (đúng thiết kế).

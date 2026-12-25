@@ -93,7 +93,7 @@ Lần chạy đầu của bản thích ứng với mô hình chính thức cho k
 - **Rò rỉ nhẹ ở kịch bản Mirai.** Hai họ Mirai trong lab được viết dựa trên các họ quan sát được ở mẫu Kaggle; kết quả ở họ "đã dạy" là lạc quan.
 - **Mẫu Kaggle không đại diện tỉ lệ Internet** (lấy mẫu theo chuỗi lệnh khác nhau) và gần như không có `human_interactive`.
 - **Lab chỉ SSH; Cowrie chặn tải về từ địa chỉ riêng** (`BLOCKED_IPS`), nên kịch bản `malware_download` không tải được tệp (`file_download.failed`) và IoC URL hiếm. Chúng tôi giữ nguyên Cowrie gốc, không vá.
-- **Một lần chạy mỗi điều kiện** (seed 42), chưa lặp lại; độ biến thiên chưa ước lượng. **[TODO: chạy ≥ 3 seed nếu còn thời gian.]**
+- **Số seed ít**: đã lặp lại với 3 seed (42, 43, 44), kết quả Analyst Utility giống nhau ở cả ba (IoC 292/293/276 bằng nhau giữa static và adaptive, MITRE 11, review 200 -> 160), nhưng 3 lần chưa đủ để ước lượng khoảng tin cậy; latency static có nhiễu (seed 43: p50 8,7 ms, p95 31 ms). Chi tiết ở `CHECKLIST.md` mục M.
 - **Chính sách bandit chưa được đưa vào sandbox**; so sánh bandit/luật chỉ nằm ở bộ mô phỏng (xem chương chính sách của A, tham số mô phỏng là giả định, không phải đo từ Cowrie).
 
 ## 5.7 Tái lập

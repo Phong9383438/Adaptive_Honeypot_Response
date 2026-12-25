@@ -1,0 +1,114 @@
+{
+  "static": {
+    "session_engagement": {
+      "n_watch_sessions": 80,
+      "mean_duration_sec": 4.664,
+      "mean_valid_commands": 6.2,
+      "total_valid_commands_all": 759
+    },
+    "unique_iocs": {
+      "unique_total": 276,
+      "by_type": {
+        "credential": 266,
+        "command": 9,
+        "url": 1
+      },
+      "mean_per_session": 4.055
+    },
+    "mitre_coverage": {
+      "distinct_techniques": 11,
+      "techniques": [
+        "T1003.008",
+        "T1033",
+        "T1053.003",
+        "T1057",
+        "T1059.004",
+        "T1078",
+        "T1082",
+        "T1083",
+        "T1105",
+        "T1110.001",
+        "T1222.002"
+      ],
+      "mean_per_session": 3.025
+    },
+    "manual_review_workload": {
+      "n_sessions": 200,
+      "auto_filtered": 0,
+      "needs_manual_review": 200,
+      "review_ratio": 1.0,
+      "wrongly_filtered_watch_sessions": 0,
+      "decisions_available": true
+    }
+  },
+  "adaptive": {
+    "session_engagement": {
+      "n_watch_sessions": 80,
+      "mean_duration_sec": 4.679,
+      "mean_valid_commands": 6.2,
+      "total_valid_commands_all": 759
+    },
+    "unique_iocs": {
+      "unique_total": 276,
+      "by_type": {
+        "credential": 266,
+        "command": 9,
+        "url": 1
+      },
+      "mean_per_session": 4.055
+    },
+    "mitre_coverage": {
+      "distinct_techniques": 11,
+      "techniques": [
+        "T1003.008",
+        "T1033",
+        "T1053.003",
+        "T1057",
+        "T1059.004",
+        "T1078",
+        "T1082",
+        "T1083",
+        "T1105",
+        "T1110.001",
+        "T1222.002"
+      ],
+      "mean_per_session": 3.025
+    },
+    "manual_review_workload": {
+      "n_sessions": 200,
+      "auto_filtered": 40,
+      "needs_manual_review": 160,
+      "review_ratio": 0.8,
+      "wrongly_filtered_watch_sessions": 0,
+      "decisions_available": true
+    }
+  },
+  "comparison": {
+    "mean_duration_sec": {
+      "static": 4.664,
+      "adaptive": 4.679,
+      "delta": 0.015
+    },
+    "mean_valid_commands": {
+      "static": 6.2,
+      "adaptive": 6.2,
+      "delta": 0.0
+    },
+    "unique_iocs": {
+      "static": 276,
+      "adaptive": 276,
+      "delta": 0
+    },
+    "distinct_mitre_techniques": {
+      "static": 11,
+      "adaptive": 11,
+      "delta": 0
+    },
+    "sessions_needing_review": {
+      "static": 200,
+      "adaptive": 160,
+      "delta": -40
+    }
+  },
+  "note": "Two separate runs compared."
+}
