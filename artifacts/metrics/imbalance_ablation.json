@@ -1,0 +1,1747 @@
+{
+  "seed": 42,
+  "input_files": [
+    "data\\interim\\sessions_parquet\\train_labeled_v2.parquet"
+  ],
+  "strategies": [
+    "unweighted",
+    "class_weighted",
+    "random_oversample",
+    "sparse_smote"
+  ],
+  "target_ratio": 1.0,
+  "smote_k_neighbors": 5,
+  "n_features": 227,
+  "classes": [
+    {
+      "label_id": 0,
+      "label_name": "recon_scan"
+    },
+    {
+      "label_id": 1,
+      "label_name": "brute_force"
+    },
+    {
+      "label_id": 2,
+      "label_name": "malware_delivery"
+    },
+    {
+      "label_id": 3,
+      "label_name": "automated_bot"
+    },
+    {
+      "label_id": 4,
+      "label_name": "human_interactive"
+    },
+    {
+      "label_id": 5,
+      "label_name": "llm_agent"
+    }
+  ],
+  "split_sizes": {
+    "train": 456,
+    "val": 92,
+    "test": 92
+  },
+  "split_class_counts": {
+    "train_before": {
+      "0:recon_scan": 29,
+      "1:brute_force": 28,
+      "2:malware_delivery": 29,
+      "3:automated_bot": 56,
+      "4:human_interactive": 28,
+      "5:llm_agent": 286
+    },
+    "val": {
+      "0:recon_scan": 6,
+      "1:brute_force": 6,
+      "2:malware_delivery": 5,
+      "3:automated_bot": 12,
+      "4:human_interactive": 6,
+      "5:llm_agent": 57
+    },
+    "test": {
+      "0:recon_scan": 5,
+      "1:brute_force": 6,
+      "2:malware_delivery": 6,
+      "3:automated_bot": 12,
+      "4:human_interactive": 6,
+      "5:llm_agent": 57
+    }
+  },
+  "train_class_counts_by_strategy": {
+    "unweighted": {
+      "0:recon_scan": 29,
+      "1:brute_force": 28,
+      "2:malware_delivery": 29,
+      "3:automated_bot": 56,
+      "4:human_interactive": 28,
+      "5:llm_agent": 286
+    },
+    "class_weighted": {
+      "0:recon_scan": 29,
+      "1:brute_force": 28,
+      "2:malware_delivery": 29,
+      "3:automated_bot": 56,
+      "4:human_interactive": 28,
+      "5:llm_agent": 286
+    },
+    "random_oversample": {
+      "0:recon_scan": 286,
+      "1:brute_force": 286,
+      "2:malware_delivery": 286,
+      "3:automated_bot": 286,
+      "4:human_interactive": 286,
+      "5:llm_agent": 286
+    },
+    "sparse_smote": {
+      "0:recon_scan": 286,
+      "1:brute_force": 286,
+      "2:malware_delivery": 286,
+      "3:automated_bot": 286,
+      "4:human_interactive": 286,
+      "5:llm_agent": 286
+    }
+  },
+  "rare_class_check": {
+    "llm_agent_in_train": true,
+    "llm_agent_in_val": true,
+    "llm_agent_in_test": true
+  },
+  "summary": [
+    {
+      "model": "logistic_regression",
+      "strategy": "unweighted",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 1.0,
+      "test_weighted_f1": 1.0,
+      "test_accuracy": 1.0,
+      "llm_agent_precision": 1.0,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 1.0,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 1.0,
+      "train_samples_before": 456,
+      "train_samples_after": 456,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 0.2122
+    },
+    {
+      "model": "xgboost",
+      "strategy": "unweighted",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 1.0,
+      "test_weighted_f1": 1.0,
+      "test_accuracy": 1.0,
+      "llm_agent_precision": 1.0,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 1.0,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 1.0,
+      "train_samples_before": 456,
+      "train_samples_after": 456,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 3.6661
+    },
+    {
+      "model": "logistic_regression",
+      "strategy": "class_weighted",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 1.0,
+      "test_weighted_f1": 1.0,
+      "test_accuracy": 1.0,
+      "llm_agent_precision": 1.0,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 1.0,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 1.0,
+      "train_samples_before": 456,
+      "train_samples_after": 456,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 0.1789
+    },
+    {
+      "model": "random_forest",
+      "strategy": "class_weighted",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 1.0,
+      "test_weighted_f1": 1.0,
+      "test_accuracy": 1.0,
+      "llm_agent_precision": 1.0,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 1.0,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 1.0,
+      "train_samples_before": 456,
+      "train_samples_after": 456,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 1.6117
+    },
+    {
+      "model": "logistic_regression",
+      "strategy": "random_oversample",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 1.0,
+      "test_weighted_f1": 1.0,
+      "test_accuracy": 1.0,
+      "llm_agent_precision": 1.0,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 1.0,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 1.0,
+      "train_samples_before": 456,
+      "train_samples_after": 1716,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 0.2501
+    },
+    {
+      "model": "random_forest",
+      "strategy": "random_oversample",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 1.0,
+      "test_weighted_f1": 1.0,
+      "test_accuracy": 1.0,
+      "llm_agent_precision": 1.0,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 1.0,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 1.0,
+      "train_samples_before": 456,
+      "train_samples_after": 1716,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 1.5278
+    },
+    {
+      "model": "logistic_regression",
+      "strategy": "sparse_smote",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 1.0,
+      "test_weighted_f1": 1.0,
+      "test_accuracy": 1.0,
+      "llm_agent_precision": 1.0,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 1.0,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 1.0,
+      "train_samples_before": 456,
+      "train_samples_after": 1716,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 0.2149
+    },
+    {
+      "model": "random_forest",
+      "strategy": "sparse_smote",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 1.0,
+      "test_weighted_f1": 1.0,
+      "test_accuracy": 1.0,
+      "llm_agent_precision": 1.0,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 1.0,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 1.0,
+      "train_samples_before": 456,
+      "train_samples_after": 1716,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 1.769
+    },
+    {
+      "model": "xgboost",
+      "strategy": "sparse_smote",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 1.0,
+      "test_weighted_f1": 1.0,
+      "test_accuracy": 1.0,
+      "llm_agent_precision": 1.0,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 1.0,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 1.0,
+      "train_samples_before": 456,
+      "train_samples_after": 1716,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 4.1541
+    },
+    {
+      "model": "random_forest",
+      "strategy": "unweighted",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 0.983399,
+      "test_weighted_f1": 0.988684,
+      "test_accuracy": 0.98913,
+      "llm_agent_precision": 0.982759,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 0.991304,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 0.909091,
+      "train_samples_before": 456,
+      "train_samples_after": 456,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 1.6053
+    },
+    {
+      "model": "xgboost",
+      "strategy": "class_weighted",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 0.983399,
+      "test_weighted_f1": 0.988684,
+      "test_accuracy": 0.98913,
+      "llm_agent_precision": 0.982759,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 0.991304,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 0.909091,
+      "train_samples_before": 456,
+      "train_samples_after": 456,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 3.1184
+    },
+    {
+      "model": "xgboost",
+      "strategy": "random_oversample",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 0.983399,
+      "test_weighted_f1": 0.988684,
+      "test_accuracy": 0.98913,
+      "llm_agent_precision": 0.982759,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 0.991304,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 0.909091,
+      "train_samples_before": 456,
+      "train_samples_after": 1716,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 6.5001
+    }
+  ],
+  "detailed_runs": [
+    {
+      "model": "logistic_regression",
+      "strategy": "unweighted",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 1.0,
+      "test_weighted_f1": 1.0,
+      "test_accuracy": 1.0,
+      "llm_agent_precision": 1.0,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 1.0,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 1.0,
+      "train_samples_before": 456,
+      "train_samples_after": 456,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 0.2122,
+      "val_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 57
+        }
+      ],
+      "test_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 57
+        }
+      ]
+    },
+    {
+      "model": "random_forest",
+      "strategy": "unweighted",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 0.983399,
+      "test_weighted_f1": 0.988684,
+      "test_accuracy": 0.98913,
+      "llm_agent_precision": 0.982759,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 0.991304,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 0.909091,
+      "train_samples_before": 456,
+      "train_samples_after": 456,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 1.6053,
+      "val_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 57
+        }
+      ],
+      "test_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 0.833333,
+          "f1": 0.909091,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 0.982759,
+          "recall": 1.0,
+          "f1": 0.991304,
+          "support": 57
+        }
+      ]
+    },
+    {
+      "model": "xgboost",
+      "strategy": "unweighted",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 1.0,
+      "test_weighted_f1": 1.0,
+      "test_accuracy": 1.0,
+      "llm_agent_precision": 1.0,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 1.0,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 1.0,
+      "train_samples_before": 456,
+      "train_samples_after": 456,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 3.6661,
+      "val_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 57
+        }
+      ],
+      "test_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 57
+        }
+      ]
+    },
+    {
+      "model": "logistic_regression",
+      "strategy": "class_weighted",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 1.0,
+      "test_weighted_f1": 1.0,
+      "test_accuracy": 1.0,
+      "llm_agent_precision": 1.0,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 1.0,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 1.0,
+      "train_samples_before": 456,
+      "train_samples_after": 456,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 0.1789,
+      "val_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 57
+        }
+      ],
+      "test_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 57
+        }
+      ]
+    },
+    {
+      "model": "random_forest",
+      "strategy": "class_weighted",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 1.0,
+      "test_weighted_f1": 1.0,
+      "test_accuracy": 1.0,
+      "llm_agent_precision": 1.0,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 1.0,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 1.0,
+      "train_samples_before": 456,
+      "train_samples_after": 456,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 1.6117,
+      "val_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 57
+        }
+      ],
+      "test_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 57
+        }
+      ]
+    },
+    {
+      "model": "xgboost",
+      "strategy": "class_weighted",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 0.983399,
+      "test_weighted_f1": 0.988684,
+      "test_accuracy": 0.98913,
+      "llm_agent_precision": 0.982759,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 0.991304,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 0.909091,
+      "train_samples_before": 456,
+      "train_samples_after": 456,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 3.1184,
+      "val_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 57
+        }
+      ],
+      "test_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 0.833333,
+          "f1": 0.909091,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 0.982759,
+          "recall": 1.0,
+          "f1": 0.991304,
+          "support": 57
+        }
+      ]
+    },
+    {
+      "model": "logistic_regression",
+      "strategy": "random_oversample",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 1.0,
+      "test_weighted_f1": 1.0,
+      "test_accuracy": 1.0,
+      "llm_agent_precision": 1.0,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 1.0,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 1.0,
+      "train_samples_before": 456,
+      "train_samples_after": 1716,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 0.2501,
+      "val_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 57
+        }
+      ],
+      "test_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 57
+        }
+      ]
+    },
+    {
+      "model": "random_forest",
+      "strategy": "random_oversample",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 1.0,
+      "test_weighted_f1": 1.0,
+      "test_accuracy": 1.0,
+      "llm_agent_precision": 1.0,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 1.0,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 1.0,
+      "train_samples_before": 456,
+      "train_samples_after": 1716,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 1.5278,
+      "val_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 57
+        }
+      ],
+      "test_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 57
+        }
+      ]
+    },
+    {
+      "model": "xgboost",
+      "strategy": "random_oversample",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 0.983399,
+      "test_weighted_f1": 0.988684,
+      "test_accuracy": 0.98913,
+      "llm_agent_precision": 0.982759,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 0.991304,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 0.909091,
+      "train_samples_before": 456,
+      "train_samples_after": 1716,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 6.5001,
+      "val_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 57
+        }
+      ],
+      "test_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 0.833333,
+          "f1": 0.909091,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 0.982759,
+          "recall": 1.0,
+          "f1": 0.991304,
+          "support": 57
+        }
+      ]
+    },
+    {
+      "model": "logistic_regression",
+      "strategy": "sparse_smote",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 1.0,
+      "test_weighted_f1": 1.0,
+      "test_accuracy": 1.0,
+      "llm_agent_precision": 1.0,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 1.0,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 1.0,
+      "train_samples_before": 456,
+      "train_samples_after": 1716,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 0.2149,
+      "val_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 57
+        }
+      ],
+      "test_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 57
+        }
+      ]
+    },
+    {
+      "model": "random_forest",
+      "strategy": "sparse_smote",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 1.0,
+      "test_weighted_f1": 1.0,
+      "test_accuracy": 1.0,
+      "llm_agent_precision": 1.0,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 1.0,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 1.0,
+      "train_samples_before": 456,
+      "train_samples_after": 1716,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 1.769,
+      "val_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 57
+        }
+      ],
+      "test_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 57
+        }
+      ]
+    },
+    {
+      "model": "xgboost",
+      "strategy": "sparse_smote",
+      "val_macro_f1": 1.0,
+      "test_macro_f1": 1.0,
+      "test_weighted_f1": 1.0,
+      "test_accuracy": 1.0,
+      "llm_agent_precision": 1.0,
+      "llm_agent_recall": 1.0,
+      "llm_agent_f1": 1.0,
+      "llm_agent_support": 57,
+      "human_interactive_f1": 1.0,
+      "train_samples_before": 456,
+      "train_samples_after": 1716,
+      "val_samples": 92,
+      "test_samples": 92,
+      "train_time_sec": 4.1541,
+      "val_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 57
+        }
+      ],
+      "test_per_class": [
+        {
+          "label_id": 0,
+          "label_name": "recon_scan",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 5
+        },
+        {
+          "label_id": 1,
+          "label_name": "brute_force",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 2,
+          "label_name": "malware_delivery",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 3,
+          "label_name": "automated_bot",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 12
+        },
+        {
+          "label_id": 4,
+          "label_name": "human_interactive",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        {
+          "label_id": 5,
+          "label_name": "llm_agent",
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 57
+        }
+      ]
+    }
+  ]
+}

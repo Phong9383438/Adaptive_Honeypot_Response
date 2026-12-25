@@ -1,0 +1,13 @@
+model,strategy,val_macro_f1,test_macro_f1,test_weighted_f1,test_accuracy,llm_agent_precision,llm_agent_recall,llm_agent_f1,llm_agent_support,human_interactive_f1,train_samples_before,train_samples_after,val_samples,test_samples,train_time_sec
+logistic_regression,unweighted,1.0,1.0,1.0,1.0,1.0,1.0,1.0,57,1.0,456,456,92,92,0.2122
+xgboost,unweighted,1.0,1.0,1.0,1.0,1.0,1.0,1.0,57,1.0,456,456,92,92,3.6661
+logistic_regression,class_weighted,1.0,1.0,1.0,1.0,1.0,1.0,1.0,57,1.0,456,456,92,92,0.1789
+random_forest,class_weighted,1.0,1.0,1.0,1.0,1.0,1.0,1.0,57,1.0,456,456,92,92,1.6117
+logistic_regression,random_oversample,1.0,1.0,1.0,1.0,1.0,1.0,1.0,57,1.0,456,1716,92,92,0.2501
+random_forest,random_oversample,1.0,1.0,1.0,1.0,1.0,1.0,1.0,57,1.0,456,1716,92,92,1.5278
+logistic_regression,sparse_smote,1.0,1.0,1.0,1.0,1.0,1.0,1.0,57,1.0,456,1716,92,92,0.2149
+random_forest,sparse_smote,1.0,1.0,1.0,1.0,1.0,1.0,1.0,57,1.0,456,1716,92,92,1.769
+xgboost,sparse_smote,1.0,1.0,1.0,1.0,1.0,1.0,1.0,57,1.0,456,1716,92,92,4.1541
+random_forest,unweighted,1.0,0.983399,0.988684,0.98913,0.982759,1.0,0.991304,57,0.909091,456,456,92,92,1.6053
+xgboost,class_weighted,1.0,0.983399,0.988684,0.98913,0.982759,1.0,0.991304,57,0.909091,456,456,92,92,3.1184
+xgboost,random_oversample,1.0,0.983399,0.988684,0.98913,0.982759,1.0,0.991304,57,0.909091,456,1716,92,92,6.5001
