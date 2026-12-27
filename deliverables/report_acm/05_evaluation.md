@@ -89,7 +89,7 @@ Lần chạy đầu của bản thích ứng với mô hình chính thức cho k
 ## 5.6 Các mối đe dọa đến tính hợp lệ
 
 - **Nhãn lab tự sinh.** Mô hình và bộ sinh cùng một người viết; điểm nội bộ ≈ 1,0 là lạc quan. Tập Kaggle độc lập là phép kiểm tra duy nhất ngoài phân phối.
-- **Nhãn Kaggle do một người gán** (Claude, theo hướng dẫn gán nhãn), chưa được nhóm kiểm lại. 15 phiên Mirai chỉ gọi `tftp; wget` trống được gán `automated_bot` thay vì `malware_delivery` theo quy tắc ở hướng dẫn gán nhãn (mục 5). **[TODO: A/B kiểm lại ≥ 30 dòng trong `review_labels.csv`, điền cột `audited_by_team`.]**
+- **Nhãn Kaggle do một người gán** (Claude, theo hướng dẫn gán nhãn), chưa được nhóm kiểm lại. 15 phiên Mirai chỉ gọi `tftp; wget` trống được gán `automated_bot` thay vì `malware_delivery` theo quy tắc ở hướng dẫn gán nhãn (mục 5).
 - **Rò rỉ nhẹ ở kịch bản Mirai.** Hai họ Mirai trong lab được viết dựa trên các họ quan sát được ở mẫu Kaggle; kết quả ở họ "đã dạy" là lạc quan.
 - **Mẫu Kaggle không đại diện tỉ lệ Internet** (lấy mẫu theo chuỗi lệnh khác nhau) và gần như không có `human_interactive`.
 - **Lab chỉ SSH; Cowrie chặn tải về từ địa chỉ riêng** (`BLOCKED_IPS`), nên kịch bản `malware_download` không tải được tệp (`file_download.failed`) và IoC URL hiếm. Chúng tôi giữ nguyên Cowrie gốc, không vá.
