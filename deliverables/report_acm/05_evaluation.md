@@ -80,7 +80,7 @@ Bốn chỉ số: độ dài phiên và số lệnh hợp lệ (phiên đáng th
 
 *Nguồn: `artifacts/metrics/run02_adaptive/analyst_utility.json`.*
 
-**Nhận xét.** Sau khi thêm bảo vệ ở Mục 5.5, bản thích ứng **không làm mất** IoC hay kỹ thuật MITRE, nhưng cũng **không tăng** ba chỉ số đầu: hành động thật chủ yếu là `mock_rich_output` (316 quyết định) và `tarpit_delay` (40), hai hành động mà các chỉ số này không đo trực tiếp. Chỉ số "phiên cần xem lại" là kết quả replay chính sách offline trên toàn phiên; trong lần chạy sống không có `early_terminate` nào được áp dụng. Do đó chúng tôi **không kết luận** bản thích ứng tốt hơn về Analyst Utility trên lab này; kết quả chỉ cho thấy hook không làm hại và chi phí thấp. **[TODO: nếu còn thời gian, chạy thêm đợt có kịch bản `mirai_bot` và `recon_scan` ngắn để `early_terminate` có tác dụng đo được.]**
+**Nhận xét.** Sau khi thêm bảo vệ ở Mục 5.5, bản thích ứng **không làm mất** IoC hay kỹ thuật MITRE, nhưng cũng **không tăng** ba chỉ số đầu: hai hành động can thiệp là `mock_rich_output` (316 quyết định, 107 được áp dụng; 209 quyết định còn lại rơi vào lệnh không có đầu ra giả nên chạy như Cowrie gốc) và `tarpit_delay` (40), đều là hành động mà các chỉ số này không đo trực tiếp. Chỉ số "phiên cần xem lại" là kết quả replay chính sách offline trên toàn phiên; trong lần chạy sống không có `early_terminate` nào được áp dụng. Do đó chúng tôi **không kết luận** bản thích ứng tốt hơn về Analyst Utility trên lab này; kết quả chỉ cho thấy hook không làm hại và chi phí thấp. **[TODO: nếu còn thời gian, chạy thêm đợt có kịch bản `mirai_bot` và `recon_scan` ngắn để `early_terminate` có tác dụng đo được.]**
 
 ## 5.5 Một bài học thiết kế: cắt phiên quá sớm
 
