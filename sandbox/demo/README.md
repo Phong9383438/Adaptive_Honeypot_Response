@@ -8,6 +8,8 @@ Cùng một kẻ tấn công giả lập (`demo_attacker`) chạy vào Cowrie **
 ```powershell
 .\sandbox\demo\prepare_demo.ps1                 # adaptive: restore s3, cài hook mới, restart Cowrie, tắt rule Block, bật sidecar
 ```
+Nếu PowerShell báo `running scripts is disabled on this system`, chạy một lần trong cửa sổ đó `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` (chỉ có hiệu lực tới khi đóng cửa sổ), hoặc gọi `powershell -ExecutionPolicy Bypass -File .\sandbox\demo\prepare_demo.ps1`; làm tương tự với `teardown_demo.ps1`.
+
 Nếu không có quyền Administrator, script in sẵn lệnh tắt rule để bạn chạy ở cửa sổ khác. Trong cửa sổ sidecar phải thấy `model mode: OFFICIAL_EVALUATION`.
 
 ## Trình diễn (hai cửa sổ cạnh nhau)
