@@ -53,6 +53,8 @@ Dùng cùng `sandbox/demo/README.md` (lệnh chạy). Thời lượng demo ~4 ph
 - 6 lớp, 600 phiên (lab 200 + `llm_agent` 400); tập test chỉ 86 phiên (6 phiên/lớp lab).
 - Macro-F1 test = 0,983 (val 1,0), các mô hình khác 1,0: điểm bão hòa vì kịch bản do chính nhóm sinh ra. Đây là bằng chứng hệ thống chạy đúng, **không** phải ước lượng hiệu năng trên kẻ tấn công thật.
 
+- Mẫu Kaggle 141 phiên không đại diện tỉ lệ Internet: tập gốc 518 192 phiên rất lặp (282k phiên recon chỉ có 27 chuỗi lệnh), nên `sample_for_review.py` chia theo nhãn gợi ý của bộ luật rồi lấy luân phiên qua các chuỗi lệnh khác nhau: 4 nhóm × 30 + 1 phiên `human_interactive` (cả tập chỉ có 1) + 20 phiên ngẫu nhiên đều = 141. Đa dạng nhưng không theo tỉ lệ thật; nhãn do một người gán, chưa được nhóm kiểm lại.
+
 ### 3. Nhạy với nhịp thời gian
 - Mô hình học theo phân phối thời gian của dữ liệu lab (`--time-scale 0.2`). Nhịp người chậm (1,5-4,5 s) bị đoán nhầm thành `llm_agent`.
 - Hàm ý: triển khai thật cần hiệu chỉnh lại đặc trưng thời gian theo môi trường.

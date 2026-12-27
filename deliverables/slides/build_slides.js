@@ -259,14 +259,14 @@ const chartFont = { catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-l
 /* 10. Limitations 2 */
 {
   const s = content("Hạn chế 2: dữ liệu, nhịp thời gian và phạm vi",
-    "Các hạn chế còn lại. Dữ liệu lab tự sinh nên điểm nội bộ lạc quan. Mô hình học theo phân phối thời gian của lab (time-scale 0,2) nên nhịp người chậm 1,5 đến 4,5 s bị đoán thành llm_agent. Phiên ngắn cần guard. Nhãn Kaggle do một người gán, chưa được nhóm kiểm lại. Chỉ 3 seed, chưa đủ khoảng tin cậy. Chưa thử trước kẻ tấn công thật.");
+    "Các hạn chế còn lại. Dữ liệu lab tự sinh nên điểm nội bộ lạc quan. Mô hình học theo phân phối thời gian của lab (time-scale 0,2) nên nhịp người chậm 1,5 đến 4,5 s bị đoán thành llm_agent. Phiên ngắn cần guard. Nhãn Kaggle do một người gán, chưa được nhóm kiểm lại. Chỉ 3 seed, chưa đủ khoảng tin cậy. Chưa thử trước kẻ tấn công thật. Cách chọn 141 phiên Kaggle: tập gốc 518 192 phiên rất lặp (282k phiên recon chỉ có 27 chuỗi lệnh), nên script sample_for_review.py chia theo nhãn gợi ý của bộ luật rồi lấy luân phiên qua các chuỗi lệnh khác nhau, 30 phiên mỗi nhóm cho 4 nhóm, 1 phiên human_interactive (cả tập chỉ có 1), cộng 20 phiên ngẫu nhiên đều: 120 + 1 + 20 = 141. Mẫu đa dạng nhưng không đại diện tỉ lệ Internet; nhãn hiện do một người gán, chưa được nhóm kiểm lại.");
   const items = [
     ["Dữ liệu lab tự sinh", "Test nội bộ 86 phiên, macro-F1 0,983 là điểm bão hòa; không phải hiệu năng trước kẻ tấn công thật."],
     ["Nhạy với nhịp thời gian", "Mô hình học theo nhịp lab (time-scale 0,2); nhịp người chậm 1,5 đến 4,5 s bị đoán thành llm_agent."],
     ["Phiên ngắn", "1 đến 2 lệnh đầu thường bị đoán recon_scan, nên cần guard early_terminate từ lệnh thứ 3."],
     ["Nhãn và số seed", "Nhãn Kaggle do một người gán, chưa được nhóm kiểm lại; 3 seed chưa đủ khoảng tin cậy."],
-    ["Phạm vi an toàn", "Chỉ chạy trong mạng host-only với tệp giả; chưa thử trước kẻ tấn công thật hay khả năng bị nhận ra là honeypot."],
-    ["Chính sách bandit", "Mới chạy trong bộ mô phỏng, chưa đưa vào sandbox Cowrie."],
+    ["Phạm vi an toàn", "Chỉ trong mạng host-only với tệp giả; chưa thử trước kẻ tấn công thật. Bandit mới chạy trong mô phỏng, chưa vào sandbox."],
+    ["Mẫu Kaggle chỉ 141 phiên", "Lấy luân phiên theo chuỗi lệnh khác nhau (4 nhóm × 30 + 1 + 20 ngẫu nhiên), không theo tỉ lệ thật; chỉ 1 phiên human_interactive."],
   ];
   items.forEach(([h, d], i) => {
     const col = i % 2, row = Math.floor(i / 2);
