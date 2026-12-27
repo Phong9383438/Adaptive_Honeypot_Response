@@ -30,3 +30,11 @@ def test_render_ignores_bad_json():
                                       "predicted_label": "automated_bot", "confidence": 0.9, "applied": "tarpit_delay"})]
     out = list(render(lines, color=False))
     assert len(out) == 1 and "tarpit_delay" in out[0]
+
+
+def test_render_marks_each_new_session():
+    def ev(sid):
+        return json.dumps({"eventid": "t15.decision", "session": sid, "action": "static_default", "command": "ls",
+                           "predicted_label": "recon_scan", "confidence": 0.9})
+    out = list(render([ev("a"), ev("a"), ev("b")], color=False))
+    assert sum("Phien #" in o for o in out) == 2 and "Phien #2" in out[-2]
