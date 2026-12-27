@@ -28,10 +28,12 @@ Write-Host "[1/5] Reverting VM to snapshot $snap ..."
 
 Write-Host "[2/5] Waiting for SSH ..."
 $ok = $false
+$ErrorActionPreference = 'Continue'   # Windows PowerShell 5.1 turns ssh's stderr into a terminating error otherwise
 for ($i = 0; $i -lt 40 -and -not $ok; $i++) {
   ssh -o BatchMode=yes -o ConnectTimeout=3 $vm true 2>$null
   if ($LASTEXITCODE -eq 0) { $ok = $true } else { Start-Sleep -Seconds 3 }
 }
+$ErrorActionPreference = 'Stop'
 if (-not $ok) { throw 'VM did not answer on SSH within ~2 minutes.' }
 
 if ($Mode -eq 'adaptive') {
