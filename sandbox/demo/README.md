@@ -13,6 +13,7 @@ Nếu PowerShell báo `running scripts is disabled on this system`, chạy một
 Nếu không có quyền Administrator, script in sẵn lệnh tắt rule để bạn chạy ở cửa sổ khác. Trong cửa sổ sidecar phải thấy `model mode: OFFICIAL_EVALUATION`.
 
 ## Trình diễn (hai cửa sổ cạnh nhau)
+Cách nhanh: `powershell -ExecutionPolicy Bypass -File .\sandbox\demo\open_windows.ps1` mở sẵn A (trái) và B (phải). Cửa sổ B chờ Enter, nên bật quay màn hình trước rồi mới nhấn Enter. Cách thủ công ở dưới.
 ```powershell
 # Cửa sổ A: quyết định của sidecar
 .venv\Scripts\python.exe -m sandbox.demo.decision_watch
