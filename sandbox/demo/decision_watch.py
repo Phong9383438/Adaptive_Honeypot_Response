@@ -59,6 +59,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--no-color", action="store_true")
     args = p.parse_args(argv)
     color = not args.no_color
+    if color and sys.platform == "win32":
+        import os
+        os.system("")  # turns on ANSI colour handling in the legacy Windows console (else raw [33m codes show)
     print(f"{BOLD}{'command':<40} {'predicted':<18} {'conf':>5}  {'action':<17} details{RESET}" if color
           else f"{'command':<40} {'predicted':<18} {'conf':>5}  {'action':<17} details")
     if args.file:
