@@ -1,0 +1,31 @@
+﻿stt,session_id,group,reviewer_label_id,reviewer_note
+1,cowrie_kaggle:honeypot-korea:a1226644682f,random,1,"login.failed>=1, no shell, no command (guide step 5)"
+2,cowrie_kaggle:cowrie-logs-172_233_11_134:f4e7ae1799fd,hard,2,SSH key persistence + recon with file events (ft>=2); counted as malware_delivery per guide (file events). Ambiguous vs automated_bot
+3,cowrie_kaggle:honeypot-south-africa:046effd7831c,random,3,"scripted post-login command chain, no payload download"
+4,cowrie_kaggle:cowrie-logs-139_162_38_249:62553ec37766,random,0,
+5,cowrie_kaggle:honeypot-japan:b7634f307fb6,random,1,"login.failed>=1, no shell, no command (guide step 5)"
+6,cowrie_kaggle:cowrie-logs-172_234_178_211:cd2834240178,random,0,
+7,cowrie_kaggle:cowrie-logs-139_162_38_249:5c7ac5892666,hard,2,SSH key persistence + recon with file events (ft>=2); counted as malware_delivery per guide (file events). Ambiguous vs automated_bot
+8,cowrie_kaggle:honeypot-south-africa:f31d2454d821,hard,2,downloads/executes remote payload (wget/curl ... | sh / chmod +x)
+9,cowrie_kaggle:honeypot-south-africa:1767c90b337d,hard,3,"Mirai-style scripted probe: bare 'tftp; wget' (no URL), no file transfer events -> capability check, not payload delivery"
+10,cowrie_kaggle:honeypot-korea:af651e75c201,hard,3,"scripted post-login command chain, no payload download"
+11,cowrie_kaggle:honeypot-south-africa:cba3902f5556,random,0,
+12,cowrie_kaggle:honeypot-south-africa:105039914e6d,random,3,"scripted post-login command chain, no payload download"
+13,cowrie_kaggle:cowrie-logs-172_233_11_134:ae13830be95b,hard,2,SSH key persistence + recon with file events (ft>=2); counted as malware_delivery per guide (file events). Ambiguous vs automated_bot
+14,cowrie_kaggle:honeypot-south-africa:cbf6c50f7766,random,3,"Mirai-style scripted probe: bare 'tftp; wget' (no URL), no file transfer events -> capability check, not payload delivery"
+15,cowrie_kaggle:honeypot-australia:e2ad09f0253a,hard,3,"Mirai-style scripted probe: bare 'tftp; wget' (no URL), no file transfer events -> capability check, not payload delivery"
+16,cowrie_kaggle:cowrie-logs-172_234_178_211:62744047480c,random,3,"Mirai-style scripted probe: bare 'tftp; wget' (no URL), no file transfer events -> capability check, not payload delivery"
+17,cowrie_kaggle:honeypot-south-africa:50e7b10f1f7b,hard,3,"Mirai-style scripted probe: bare 'tftp; wget' (no URL), no file transfer events -> capability check, not payload delivery"
+18,cowrie_kaggle:cowrie-logs-139_162_38_249:bb984b685944,hard,2,SSH key persistence + recon with file events (ft>=2); counted as malware_delivery per guide (file events). Ambiguous vs automated_bot
+19,cowrie_kaggle:honeypot-australia:0c9340673807,random,0,
+20,cowrie_kaggle:honeypot-korea:90629fc4fb3b,hard,2,file transfer event (upload) without shell commands
+21,cowrie_kaggle:honeypot-australia:a78bb935d8a8,random,0,
+22,cowrie_kaggle:cowrie-logs-172_234_178_211:848cbe5b0352,random,3,"scripted post-login command chain, no payload download"
+23,cowrie_kaggle:cowrie-logs-172_234_123_193:5ac80815b492,random,3,"scripted post-login command chain, no payload download"
+24,cowrie_kaggle:cowrie-logs-172_234_228_9:9d860ddd40cd,hard,2,downloads/executes remote payload (wget/curl ... | sh / chmod +x)
+25,cowrie_kaggle:cowrie-logs-139_162_38_249:f2a3d767c9c0,hard,2,SSH key persistence + recon with file events (ft>=2); counted as malware_delivery per guide (file events). Ambiguous vs automated_bot
+26,cowrie_kaggle:honeypot-japan:329f5f50dba9,random,1,"login.failed>=1, no shell, no command (guide step 5)"
+27,cowrie_kaggle:cowrie-logs-139_162_38_249:1c919f055db9,hard,2,SSH key persistence + recon with file events (ft>=2); counted as malware_delivery per guide (file events). Ambiguous vs automated_bot
+28,cowrie_kaggle:honeypot-australia:9e13423156fe,hard,3,"Mirai-style scripted probe: bare 'tftp; wget' (no URL), no file transfer events -> capability check, not payload delivery"
+29,cowrie_kaggle:honeypot-japan:ba6944980f4b,random,3,"scripted post-login command chain, no payload download"
+30,cowrie_kaggle:cowrie-logs-45_79_13_34:53728d0fd676,hard,4,ls; cd ..; exit with highly variable gaps (sd 44 s); only one such session in the log
