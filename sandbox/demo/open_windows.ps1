@@ -27,7 +27,7 @@ $half = [int]($area.Width / 2)
 
 $cmdA = "`$Host.UI.RawUI.WindowTitle='A - decision_watch'; Set-Location '$repo'; & '$py' -m sandbox.demo.decision_watch"
 $cmdB = "`$Host.UI.RawUI.WindowTitle='B - demo_attacker'; Set-Location '$repo'; " +
-        "Read-Host 'Bat quay man hinh truoc, roi nhan Enter de chay demo'; " +
+        "Read-Host 'Enter to start'; " +
         "& '$py' -m sandbox.demo.demo_attacker --act all"
 
 $pa = Start-Process powershell -PassThru -ArgumentList '-NoExit','-ExecutionPolicy','Bypass','-Command',$cmdA
